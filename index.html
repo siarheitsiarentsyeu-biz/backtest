@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quanto costa innamorarsi di un titolo: fair value contro tenere sempre</title>
+<meta name="description" content="Backtest dal 2018 su dieci titoli italiani: tenere sempre il titolo contro seguire il fair value del Forecaster Terminal, fatto con un'AI collegata via MCP.">
+<style>
+:root{--ink:#0b0b0f;--ink2:#15161f;--line:#e4e8f2;--gray:#f4f6fb;--text:#0b0b0f;--muted:#5d6580;--blue:#2f6bff;--deep:#2504FF;--cyan:#00D5FF;--neg:#FB2C36;--cy:#0086b3}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#fff;color:var(--text);font:17px/1.55 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+header.top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:16px;padding-bottom:16px}
+.fcl{height:30px;width:auto;color:var(--ink);display:block}
+nav.nv{display:flex;gap:4px;align-items:center}
+nav.nv a{color:var(--ink);text-decoration:none;font-size:15px;font-weight:600;padding:9px 16px;border-radius:999px}
+nav.nv a:hover{background:var(--gray)}
+nav.nv a.hl{background:var(--ink);color:#fff}
+nav.nv a.hl:hover{background:#262838}
+.hero{padding:70px 0 30px}
+.eyebrow{display:inline-block;font-size:13px;font-weight:700;color:var(--ink);background:var(--gray);padding:7px 14px;border-radius:999px}
+h1{font-size:clamp(40px,8.2vw,88px);line-height:1;margin:22px 0 22px;letter-spacing:-.045em;font-weight:800}
+h1 em{font-style:normal;background:linear-gradient(90deg,#2504FF,#00B4E6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:clamp(18px,2.2vw,22px);color:var(--muted);max-width:680px;margin:0 0 26px}
+section{padding:56px 0}
+h2{font-size:clamp(30px,5vw,54px);line-height:1.05;margin:0 0 16px;letter-spacing:-.04em;font-weight:800}
+h3{font-size:19px;margin:0 0 6px;letter-spacing:-.01em}
+p{margin:0 0 12px;color:var(--muted)}
+.muted{color:var(--muted)}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));margin:26px 0}
+.card{position:relative;border-radius:28px;padding:24px;transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-3px)}
+#cards .card{background:linear-gradient(160deg,#20233a,#0b0b0f);color:#fff;min-height:170px;display:flex;flex-direction:column;justify-content:space-between}
+#cards .card:nth-child(1){background:linear-gradient(150deg,#2504FF,#2f6bff 60%,#00B4E6)}
+#cards .card:nth-child(3){background:linear-gradient(160deg,#15161f,#000)}
+#cards .card:nth-child(4){background:linear-gradient(160deg,#3a0d12,#0b0b0f)}
+.card .big{font-size:44px;font-weight:800;letter-spacing:-.04em;line-height:1.05;color:#fff;background:none;-webkit-text-fill-color:#fff}
+.card .big.neg{-webkit-text-fill-color:#FB2C36;color:#FB2C36}
+.card .lab{margin-top:14px;color:#c4cae6;font-size:15px}
+.box{background:var(--gray);border-radius:32px;padding:26px}
+.chart{width:100%;height:auto;display:block}
+.cap{min-height:26px;margin-top:10px;color:var(--muted);font-size:15px}
+.cap b{color:var(--ink)}
+.note{background:var(--gray);border-radius:20px;padding:16px 20px;color:var(--muted);font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:9px 12px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-weight:700;font-size:12px;letter-spacing:.05em;text-transform:uppercase;position:sticky;top:0;background:var(--gray)}
+td.pos{color:#2f6bff;font-weight:600} td.neg{color:var(--neg);font-weight:600}
+.scroll{max-height:460px;overflow:auto;border-radius:16px;background:#fff}
+details{background:var(--gray);border-radius:22px;padding:18px 22px}
+summary{cursor:pointer;font-weight:700}
+details[open] summary{margin-bottom:12px}
+ul.l{margin:0;padding-left:20px;color:var(--muted)}
+ul.l li{margin:10px 0}
+ul.l b{color:var(--ink);background:linear-gradient(transparent 62%,rgba(0,213,255,.4) 62%)}
+ol.s{margin:10px 0 0;padding-left:20px;font-size:15.5px}
+ol.s li{margin:7px 0}
+a{color:#1f4fd6}
+.cta{display:inline-block;margin:6px 10px 0 0;padding:16px 30px;border-radius:999px;background:var(--ink);color:#fff;text-decoration:none;font-weight:700;font-size:17px}
+.cta:hover{background:#262838}
+.cta.ghost{background:var(--gray);color:var(--ink)}
+.cta.ghost:hover{background:#e6ebf7}
+/* MCP */
+#mcp.mcp{margin:40px -22px 0;padding:64px 22px 48px;border-radius:44px;background:linear-gradient(180deg,#eaf1ff 0%,#f6f8fd 100%)}
+#mcp h3{font-size:24px;font-weight:800;letter-spacing:-.025em;display:flex;align-items:center;gap:10px;color:var(--ink)}
+#mcp h3::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--ink)}
+.steps{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin:20px 0;counter-reset:st}
+.step{background:linear-gradient(160deg,#20233a,#0b0b0f);border-radius:28px;padding:22px}
+.step::before{counter-increment:st;content:counter(st);display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#2504FF,#00B4E6);color:#fff;font-weight:800;margin-bottom:14px}
+.step p{margin:0;font-size:16px;color:#c4cae6}
+.step p b{color:#fff}
+.addr{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--ink);border-radius:22px;padding:16px 20px;margin:16px 0}
+.addr code{font:700 19px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#7fe6ff;word-break:break-all}
+button.copy{margin-left:auto;background:#fff;color:var(--ink);border:0;border-radius:999px;padding:9px 16px;font:700 13px system-ui;cursor:pointer}
+button.copy:hover{background:#dbe6ff}
+.clients{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.clients .card{background:#fff;border:1px solid var(--line)}
+.clients .card:hover{box-shadow:0 14px 34px rgba(11,11,15,.10)}
+.clients .card:first-child{background:linear-gradient(150deg,#15161f,#0b0b0f);color:#fff;border-color:#0b0b0f}
+.clients .card:first-child h3{color:#fff}
+.clients .card:first-child ol.s,.clients .card:first-child li{color:#d5daf0}
+.clients .card:first-child b{color:#fff}
+.clients .card:first-child a{color:#7fe6ff}
+.clients h3{display:flex;align-items:center;gap:8px}
+.clients h3::before{display:none!important}
+.tag{font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#001a24;background:var(--cyan);border-radius:999px;padding:3px 9px}
+.ex{display:grid;gap:14px;grid-template-columns:repeat(2,1fr);margin:20px 0}
+.ex .card{background:#fff;border:1px solid var(--line);display:flex;flex-direction:column;gap:12px;padding:22px}
+.ex .card:hover{box-shadow:0 14px 34px rgba(11,11,15,.10)}
+.ex .cat{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:800;color:var(--blue);letter-spacing:.02em}
+.ex .cat .ic{display:inline-flex;width:34px;height:34px;align-items:center;justify-content:center;border-radius:12px;background:var(--ink);font-size:16px}
+.ex .q{font-size:18px;line-height:1.4;font-weight:600;color:var(--ink);flex:1;letter-spacing:-.01em}
+.ex button.copy{margin:0;align-self:flex-start;background:var(--ink);color:#fff}
+.ex button.copy:hover{background:#262838}
+.limit{margin:36px 0 8px;padding:44px 34px;border-radius:40px;background:radial-gradient(600px 300px at 95% 0,rgba(47,107,255,.65),transparent 65%),radial-gradient(500px 300px at 0 100%,rgba(0,213,255,.25),transparent 65%),linear-gradient(160deg,#1a1c2e,#000);color:#fff;position:relative;overflow:hidden}
+.limit h3{display:block!important;font-size:clamp(32px,6vw,60px);line-height:1;margin:0 0 16px;color:#fff;letter-spacing:-.045em;font-weight:800}
+.limit h3::before{display:none!important}
+.limit p{color:#d5daf0;font-size:18px;max-width:720px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 10px}
+.chips span{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:9px 16px;font-size:15px;font-weight:600;color:#fff}
+.limit .cta{background:#fff;color:var(--ink)}
+footer{padding:36px 0 56px;color:var(--muted);font-size:13px;margin-top:20px}
+#mcp .clients .card:first-child h3{color:#fff}
+@media (max-width:700px){.ex{grid-template-columns:1fr}}
+@media (max-width:560px){.hero{padding-top:40px}.card .big{font-size:36px}button.copy{margin-left:0}#mcp.mcp{margin:40px -12px 0;border-radius:30px;padding:44px 16px 36px}.limit{padding:30px 22px;border-radius:30px}nav.nv a:not(.hl){display:none}}
+
+/* ===== mobile first, 2026-12 ===== */
+body{font-size:15px;line-height:1.5}
+.wrap{padding:0 18px}
+header.top .wrap{padding-top:12px;padding-bottom:12px}
+.fcl{height:26px}
+nav.nv a{font-size:14px;padding:8px 14px}
+.hero{padding:30px 0 10px}
+.eyebrow{font-size:12px;padding:6px 12px}
+h1{font-size:clamp(32px,9.5vw,68px);line-height:1.02;margin:16px 0 14px}
+.lead{font-size:16px;margin-bottom:18px}
+section{padding:34px 0}
+h2{font-size:clamp(25px,6.5vw,42px);margin-bottom:12px}
+h3{font-size:17px}
+p{font-size:14.5px}
+.small{font-size:13px}
+.cta{padding:14px 24px;font-size:15px}
+/* schede numeri */
+.grid{grid-template-columns:repeat(2,1fr);gap:10px;margin:18px 0}
+@media (min-width:760px){.grid{grid-template-columns:repeat(4,1fr)}}
+#cards .card{padding:15px 16px;border-radius:20px;min-height:0;display:block;background:linear-gradient(160deg,#20233a,#0b0b0f)}
+#cards .card:nth-child(1){background:linear-gradient(160deg,#1c1660,#0b0b0f)}
+#cards .card:nth-child(3){background:linear-gradient(160deg,#15161f,#000)}
+#cards .card:nth-child(4){background:linear-gradient(160deg,#3a0d12,#0b0b0f)}
+.card .big{font-size:27px;line-height:1.1}
+.card .big.sm{font-size:19px;line-height:1.25}
+.card .lab{margin-top:8px;font-size:13px;line-height:1.35}
+.g{color:#4ade80;-webkit-text-fill-color:#4ade80}
+.r{color:#FB2C36;-webkit-text-fill-color:#FB2C36}
+.up{color:#0a9a55;font-weight:700}
+.dn{color:#FB2C36;font-weight:700}
+td.pos{color:#0a9a55} td.neg{color:#FB2C36}
+/* grafico */
+.box{padding:16px 14px 14px;border-radius:24px}
+.ct{font-size:16px;font-weight:800;letter-spacing:-.02em;margin:0 0 8px 4px;color:var(--ink)}
+.cap{font-size:15px;color:var(--ink);min-height:44px;margin:10px 4px 0}
+.cap b{font-size:16px}
+/* sottolineature */
+ul.l{padding-left:18px;font-size:14.5px}
+ul.l b{color:#fff;font-weight:700;background:linear-gradient(90deg,#14088f,#2504FF 55%,#2f6bff);padding:2px 8px 3px;border-radius:7px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.note{font-size:13.5px;padding:14px 16px}
+details{padding:15px 18px}
+/* MCP */
+#mcp.mcp{padding:40px 16px 32px;margin:30px -18px 0;border-radius:30px}
+#mcp h3{font-size:18px}
+#mcp h3::before{width:9px;height:9px}
+.steps{grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0}
+@media (min-width:760px){.steps{grid-template-columns:repeat(4,1fr)}}
+.step{padding:14px 14px 15px;border-radius:20px}
+.step::before{width:26px;height:26px;font-size:13px;margin-bottom:8px}
+.step p{font-size:14px;line-height:1.35}
+.addr{padding:11px 14px;border-radius:16px;margin:12px 0}
+.addr code{font-size:15px}
+button.copy{padding:8px 14px;font-size:12.5px}
+.tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0}
+.tile{display:flex;flex-direction:column;align-items:center;gap:7px;padding:12px 2px 10px;border:1.5px solid var(--line);background:#fff;border-radius:18px;cursor:pointer;font:700 11.5px system-ui;color:var(--ink);transition:all .15s}
+.tile .lg{width:30px;height:30px;display:block}
+.tile.on{background:var(--ink);color:#fff;border-color:var(--ink);box-shadow:0 8px 20px rgba(11,11,15,.25)}
+.tile.on svg[fill="currentColor"]{color:#fff}
+.tile:not(.on) svg[fill="currentColor"]{color:var(--ink)}
+.panel{background:#fff;border:1px solid var(--line);border-radius:22px;padding:16px 18px;margin-bottom:14px}
+.panel[hidden],.pn[hidden]{display:none}
+.panel ol.s{margin:0;font-size:14.5px}
+.panel p{font-size:14.5px}
+/* esempi */
+.ex{grid-template-columns:1fr;gap:10px;margin:14px 0}
+@media (min-width:760px){.ex{grid-template-columns:repeat(2,1fr)}}
+.ex .card{flex-direction:row;align-items:center;gap:12px;padding:12px 14px;border-radius:20px}
+.ex .ic{flex:none;display:inline-flex;width:38px;height:38px;border-radius:12px;background:var(--ink);align-items:center;justify-content:center;font-size:17px}
+.ex .tx{flex:1;min-width:0}
+.ex .t{font-size:15px;font-weight:800;letter-spacing:-.015em;color:var(--ink);line-height:1.25}
+.ex .sb{font-size:13px;color:var(--muted);line-height:1.35;margin-top:2px}
+.ex button.copy{flex:none;margin:0;align-self:center}
+/* limite */
+.limit{padding:30px 22px;border-radius:30px}
+#mcp .limit h3{display:block;color:#fff;font-size:clamp(30px,8vw,52px);margin:0 0 12px}
+#mcp .limit h3::before{display:none}
+.limit p{font-size:15px;color:#d5daf0}
+.chips span{font-size:13px;padding:7px 12px}
+/* footer */
+footer{padding:28px 0 44px;font-size:13px;line-height:1.55}
+footer p{font-size:13px;margin:0 0 12px}
+footer .disc{color:var(--muted)}
+footer a{color:var(--ink)}
+@media (min-width:760px){body{font-size:16px}.card .big{font-size:34px}.tile{font-size:13px}}
+
+/* ===== aggiornamento: rosso, evidenziazione, emoji, video ===== */
+.em{width:1.15em;height:1.15em;display:inline-block;vertical-align:-.2em}
+h2 .em{width:1.05em;height:1.05em;vertical-align:-.12em;margin-right:2px}
+.ex .ic{background:#eef2fb;width:44px;height:44px;border-radius:14px}
+.ex .ic .em{width:30px;height:30px;vertical-align:middle}
+.video{display:block;background:#fff;border:1px solid var(--line);border-radius:24px;overflow:hidden;text-decoration:none;color:var(--ink);margin-top:12px;box-shadow:0 10px 30px rgba(11,11,15,.08)}
+.video .th{position:relative;aspect-ratio:16/9;background:#000}
+.video .th img{width:100%;height:100%;object-fit:cover;display:block}
+.video .play{position:absolute;inset:0;margin:auto;width:62px;height:62px;border-radius:50%;background:rgba(255,255,255,.96);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(0,0,0,.35);transition:transform .2s}
+.video:hover .play{transform:scale(1.08)}
+.video .vt{padding:14px 16px 16px}
+.video .vl{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#FB2C36}
+.video .vn{font-size:16px;font-weight:800;line-height:1.25;letter-spacing:-.015em;margin:3px 0 4px}
+.video .vs{font-size:13.5px;color:var(--muted);line-height:1.4}
+.end{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:22px}
+.end .cta{margin:0}
+.visit{display:inline-flex;align-items:center;gap:10px;padding:12px 20px;border-radius:999px;background:#fff;border:1.5px solid var(--line);text-decoration:none;color:var(--ink);font-weight:700;font-size:15px;box-shadow:0 4px 14px rgba(11,11,15,.06);transition:all .2s}
+.visit:hover{border-color:#2f6bff;box-shadow:0 8px 22px rgba(47,107,255,.22);transform:translateY(-1px)}
+.visit .fcl{height:21px;color:var(--ink)}
+.visit .ar{font-size:17px;color:#2f6bff}
+
+/* ===== aggiornamento: schede uniformi e temi scuri ===== */
+#cards .card:nth-child(n){background:linear-gradient(160deg,#1c2040,#0b0b0f);border:1px solid #2a2f4a}
+#cards .card .lab{color:#c4cae6}
+.box{background:linear-gradient(160deg,#14162a,#0b0b0f);border:1px solid #2a2f4a;box-shadow:0 14px 40px rgba(11,11,15,.25)}
+.box .ct,.box .cap,.box .cap b{color:#fff}
+.box .cap{color:#dfe4f7}
+.box .up{color:#4ade80}
+.note{background:linear-gradient(160deg,#14162a,#0b0b0f);border:1px solid #2a2f4a;color:#c4cae6}
+details{background:linear-gradient(160deg,#14162a,#0b0b0f);border:1px solid #2a2f4a;color:#dfe4f7}
+details summary{color:#fff}
+details ul.l{color:#c4cae6}
+.scroll{background:#0f1020}
+th{background:#1b1d2b;color:#9aa6cf}
+th,td{border-bottom-color:#2a2f4a}
+td{color:#dfe4f7}
+td.pos{color:#4ade80} td.neg{color:#FB2C36}
+#mcp.mcp{background:radial-gradient(700px 320px at 90% 0,rgba(37,4,255,.5),transparent 65%),radial-gradient(600px 300px at 0 100%,rgba(0,213,255,.16),transparent 65%),linear-gradient(180deg,#0b0d1e,#05060d);border:1px solid #1d2350;box-shadow:0 20px 60px rgba(5,6,13,.35)}
+#mcp h2,#mcp h3{color:#fff}
+#mcp h3::before{background:var(--cyan);box-shadow:0 0 10px rgba(0,213,255,.7)}
+#mcp p{color:#b9c0e0}
+#mcp p a{color:#7fe6ff}
+#mcp .eyebrow{background:rgba(255,255,255,.12);color:#fff}
+#mcp .panel p,#mcp .panel li{color:#33426e}
+#mcp .panel a{color:#1f4fd6}
+#mcp .panel b{color:var(--ink)}
+.step{border:1px solid #2a2f4a;background:linear-gradient(160deg,#1b1f3d,#0b0b0f)}
+.addr{border:1px solid #2a2f4a}
+.tile.on{background:linear-gradient(135deg,#2504FF,#2f6bff);border-color:transparent;box-shadow:0 8px 22px rgba(47,107,255,.45)}
+.tile.on svg[fill="currentColor"]{color:#fff}
+.limit{border:1px solid #2a2f4a}
+#mcp .cta{background:#fff;color:var(--ink)}
+#mcp .cta:hover{background:#dbe6ff}
+
+/* ===== aggiornamento: indaco scuro e grafico animato ===== */
+ul.l b{background:linear-gradient(90deg,#070520,#120a55 55%,#1c1480)}
+.eyebrow .em{width:1.2em;height:1.2em;vertical-align:-.25em;margin-right:2px}
+#ch1 .bar{transform-box:fill-box;transform:scaleY(0)}
+#ch1 .bar.pos{transform-origin:50% 100%}
+#ch1 .bar.neg{transform-origin:50% 0}
+#ch1.in .bar{transform:scaleY(1);transition:transform .75s cubic-bezier(.2,.9,.25,1.05);transition-delay:calc(var(--i)*24ms)}
+@media (prefers-reduced-motion:reduce){#ch1 .bar{transform:none;transition:none}}
+
+.lg2{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;font-weight:700;margin:6px 0 12px;color:#e6ebff}
+.lg2 i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px}
+.rr{display:grid;grid-template-columns:88px 1fr;gap:12px;align-items:center;padding:7px 0}
+.lgo{width:88px;height:34px;object-fit:contain;background:#fff;border-radius:10px;padding:5px 8px;box-shadow:0 0 0 1px var(--line)}
+.bs{display:grid;gap:4px}
+.bw{display:flex;align-items:center;gap:8px;height:14px}
+.bb{height:12px;border-radius:6px;width:0;transition:width .9s cubic-bezier(.2,.9,.25,1.05);transition-delay:calc(var(--i)*70ms)}
+.in .bb{width:calc(var(--w)*.72)}
+.bw span{font-size:12px;font-weight:800;white-space:nowrap}
+#td .bw{height:22px}#td .bb{height:18px}#td .bw span{font-size:14px}
+.chips2{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
+.pk{border:0;border-radius:999px;padding:8px 14px;background:#fff;color:var(--ink);font:700 13px system-ui;cursor:pointer;box-shadow:0 0 0 1px var(--line)}
+.pk.on{background:var(--ink);color:#fff}
+#ch2 .ln{stroke-dasharray:1;stroke-dashoffset:1;animation:dr 1.4s ease forwards}
+#ch2 .ln2{animation:dr 1.4s ease .2s forwards;stroke-dasharray:.012 .012;stroke-dashoffset:0}
+@keyframes dr{to{stroke-dashoffset:0}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.col{text-align:center}
+.cb{height:170px;display:flex;align-items:flex-end;justify-content:center}
+.cf{width:64%;height:0;border-radius:14px 14px 4px 4px;transition:height 1s cubic-bezier(.2,.9,.25,1.05)}
+.in .cf{height:var(--h)}
+.cv{font-size:26px;font-weight:800;letter-spacing:-.03em;margin-top:8px;color:#fff}
+.cl{font-weight:700;color:#fff} .cn{font-size:13px;color:#9aa6cf}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <svg class="fcl" viewBox="0 0 170 27" fill="none" role="img" aria-label="Forecaster.biz"><path opacity="0.4" d="M134.9 20.3C134.6 20.3 134.4 20.2 134.1 20C133.9 19.8 133.8 19.5 133.8 19.2C133.8 18.9 133.9 18.7 134.1 18.5C134.4 18.3 134.6 18.2 134.9 18.2C135.1 18.2 135.4 18.3 135.6 18.5C135.8 18.7 135.9 18.9 135.9 19.2C135.9 19.5 135.8 19.8 135.6 20C135.4 20.2 135.1 20.3 134.9 20.3ZM145 20.3V20.3C143.3 20.3 142 19.6 141.1 18.2H141V20H139.8V4.4H141.1V11.1H141.2C141.3 11 141.4 10.8 141.6 10.6C141.7 10.4 142 10.2 142.3 9.9C142.5 9.6 142.9 9.4 143.4 9.2C143.9 9.1 144.5 9 145 9C146.6 9 147.9 9.5 148.8 10.5C149.8 11.6 150.3 12.9 150.3 14.6C150.3 16.3 149.8 17.7 148.8 18.7C147.8 19.8 146.6 20.3 145 20.3ZM145 19.1L145 19.1C146.1 19.1 147.1 18.7 147.8 17.9C148.6 17.1 148.9 16 148.9 14.6C148.9 13.3 148.6 12.2 147.8 11.4C147.1 10.6 146.1 10.2 145 10.2C143.8 10.2 142.9 10.6 142.2 11.4C141.4 12.3 141.1 13.3 141.1 14.6C141.1 15.9 141.4 17 142.1 17.8C142.9 18.7 143.8 19.1 145 19.1ZM155.6 7.2H155.6C155.3 7.2 155.1 7 154.9 6.8C154.7 6.6 154.6 6.4 154.6 6.1C154.6 5.8 154.7 5.5 154.9 5.3C155.1 5.1 155.4 5 155.6 5C156 5 156.2 5.1 156.4 5.3C156.6 5.5 156.7 5.8 156.7 6.1C156.7 6.4 156.6 6.6 156.4 6.8C156.2 7 156 7.2 155.6 7.2ZM155 20V10.3H152.9V9.2H156.3V20H155ZM160.2 20V18.3L166.9 10.5V10.4H160.3V9.2H168.2V10.8L161.4 18.8V18.9H168.3V20H160.2Z" fill="currentColor"/><path d="M21.4 11.1H17.3C17 11.1 16.8 11 16.6 10.8L12 6.3C11.3 5.5 10.1 5.5 9.3 6.3L5.3 10.4C5 10.6 4.5 10.4 4.5 10V6.2C4.5 6.1 4.6 5.9 4.6 5.9L8.1 2.4L10.4 0.1C10.5 -0 10.8 -0 11 0.1L12.1 1.3L21.6 10.7C21.7 10.8 21.6 11.1 21.4 11.1Z" fill="currentColor"/><path d="M0.2 11H4.4C4.6 11 4.9 11.1 5.1 11.3L9.6 15.8C10.3 16.6 11.5 16.6 12.3 15.8L16.4 11.7C16.6 11.5 17.1 11.7 17.1 12V15.9C17.1 16 17.1 16.2 17 16.2L13.5 19.7L11.2 22C11.1 22.1 10.8 22.1 10.6 22L9.5 20.8L0.1 11.4C-0.1 11.3 0 11 0.2 11L0.2 11Z" fill="url(#fcl-g0)"/><path d="M0.2 11H4.4C4.6 11 4.9 11.1 5.1 11.3L9.6 15.8C10.3 16.6 11.5 16.6 12.3 15.8L16.4 11.7C16.6 11.5 17.1 11.7 17.1 12V15.9C17.1 16 17.1 16.2 17 16.2L13.5 19.7L11.2 22C11.1 22.1 10.8 22.1 10.6 22L9.5 20.8L0.1 11.4C-0.1 11.3 0 11 0.2 11L0.2 11Z" fill="url(#fcl-g1)"/><path d="M26.9 20V5.5H35.5V7.4H29V11.9H35V13.8H29V20H26.9ZM42.4 20.3V20.3C40.7 20.3 39.4 19.8 38.3 18.7C37.2 17.6 36.7 16.2 36.7 14.6C36.7 13 37.2 11.6 38.3 10.5C39.4 9.4 40.7 8.9 42.4 8.9C44 8.9 45.4 9.4 46.5 10.5C47.5 11.6 48.1 13 48.1 14.6C48.1 16.2 47.5 17.6 46.5 18.6C45.4 19.7 44 20.3 42.4 20.3ZM42.4 18.4C43.4 18.4 44.3 18 45 17.3C45.7 16.6 46 15.7 46 14.6C46 13.5 45.7 12.6 45 11.9C44.3 11.2 43.4 10.8 42.4 10.8C41.3 10.8 40.5 11.2 39.8 11.9C39.1 12.6 38.8 13.5 38.8 14.6C38.8 15.7 39.1 16.6 39.8 17.3C40.5 18 41.3 18.4 42.4 18.4ZM50.3 20V9.2H52.3V10.9H52.5C52.7 10.4 53.1 9.9 53.6 9.5C54.1 9.1 54.7 8.9 55.4 8.9H56.2V11H55.1C54.2 11 53.5 11.3 53.1 11.9C52.6 12.5 52.4 13.4 52.4 14.4V20H50.3ZM62.4 20.3H62.3C60.7 20.3 59.4 19.8 58.4 18.7C57.4 17.6 56.9 16.3 56.9 14.6C56.9 12.9 57.4 11.5 58.4 10.5C59.5 9.4 60.7 8.9 62.2 8.9C63.9 8.9 65.1 9.4 66.1 10.4C67 11.5 67.5 12.8 67.5 14.5V15.1H59C59.1 16.2 59.4 17 60 17.6C60.6 18.2 61.4 18.5 62.4 18.5C63.1 18.5 63.7 18.3 64.3 17.9C64.9 17.6 65.2 17.1 65.4 16.4L67.3 16.9C67 17.9 66.4 18.8 65.5 19.4C64.7 20 63.6 20.3 62.4 20.3ZM59 13.6L65.3 13.5C65.3 12.6 65 11.9 64.4 11.4C63.8 10.9 63.1 10.7 62.2 10.7C61.4 10.7 60.7 11 60 11.5C59.4 12 59.1 12.7 59 13.6ZM74.6 20.3H74.6C72.9 20.3 71.6 19.7 70.6 18.6C69.5 17.6 69 16.2 69 14.6C69 13 69.5 11.6 70.6 10.5C71.6 9.4 73 8.9 74.6 8.9C75.8 8.9 76.9 9.3 77.9 9.9C78.8 10.6 79.5 11.6 79.8 12.9L77.8 13.3C77.6 12.6 77.3 12 76.7 11.5C76.1 11 75.4 10.8 74.7 10.8C73.6 10.8 72.8 11.2 72.1 11.9C71.5 12.6 71.1 13.5 71.1 14.6C71.1 15.7 71.5 16.6 72.1 17.3C72.8 18 73.7 18.4 74.7 18.4C75.5 18.4 76.1 18.1 76.7 17.7C77.3 17.2 77.7 16.6 77.8 15.9L79.8 16.3C79.5 17.5 78.9 18.5 77.9 19.2C77 19.9 75.9 20.3 74.6 20.3ZM86.5 20.3L86.5 20.3C84.9 20.3 83.7 19.8 82.7 18.7C81.7 17.6 81.2 16.2 81.2 14.6C81.2 13 81.7 11.6 82.7 10.5C83.6 9.4 84.9 8.9 86.3 8.9C87.8 8.9 89 9.5 89.8 10.7H90V9.2H92.1V17.7C92.1 18 92.3 18.2 92.6 18.2H93.1V20H91.6C91.2 20 90.8 19.9 90.5 19.6C90.2 19.3 90.1 19 90.1 18.5H89.9C89.1 19.7 87.9 20.3 86.5 20.3ZM86.7 18.4V18.4C87.7 18.4 88.5 18.1 89.1 17.3C89.8 16.6 90.1 15.7 90.1 14.7C90.1 13.5 89.7 12.6 89.1 11.9C88.5 11.2 87.6 10.8 86.7 10.8C85.7 10.8 84.9 11.2 84.3 11.9C83.6 12.6 83.3 13.5 83.3 14.6C83.3 15.7 83.6 16.7 84.3 17.4C84.9 18.1 85.7 18.4 86.7 18.4ZM99.1 20.3L99 20.3C97.8 20.3 96.8 20 96.1 19.4C95.3 18.8 94.8 18 94.7 17L96.6 16.6C96.8 17.8 97.6 18.5 99.1 18.5C99.8 18.5 100.3 18.3 100.7 18.1C101 17.8 101.2 17.4 101.2 16.9C101.2 16.5 101 16.1 100.6 15.9C100.2 15.6 99.7 15.4 99.1 15.3C98.5 15.2 97.9 15.1 97.3 14.9C96.7 14.7 96.1 14.4 95.7 14C95.3 13.5 95.1 12.8 95.1 12C95.1 11.1 95.5 10.3 96.2 9.7C96.9 9.2 97.9 8.9 99.1 8.9C100.1 8.9 101 9.1 101.7 9.7C102.5 10.2 102.9 10.9 103.1 11.9L101.3 12.4C101.2 11.9 100.9 11.4 100.5 11.2C100.1 10.9 99.6 10.7 99 10.7C98.4 10.7 98 10.8 97.6 11.1C97.3 11.3 97.1 11.7 97.1 12.1C97.1 12.5 97.3 12.8 97.7 13C98.2 13.2 98.7 13.4 99.3 13.5C99.9 13.6 100.6 13.7 101.2 13.9C101.8 14 102.3 14.3 102.8 14.8C103.2 15.3 103.4 15.9 103.4 16.8C103.4 17.8 103 18.7 102.2 19.3C101.4 20 100.4 20.3 99.1 20.3ZM110.2 20V20C109.2 20 108.3 19.8 107.7 19.2C107.1 18.7 106.8 17.9 106.8 16.8V10.9H104.9V9.2H107V6.1H108.9V9.2H112.1V10.9H108.9V16.8C108.9 17.3 109 17.6 109.2 17.9C109.4 18.1 109.8 18.2 110.3 18.2H112V20H110.2ZM119.1 20.3H119C117.3 20.3 116 19.8 115 18.7C114 17.6 113.5 16.3 113.5 14.6C113.5 12.9 114 11.5 115.1 10.5C116.1 9.4 117.4 8.9 118.9 8.9C120.5 8.9 121.8 9.4 122.7 10.4C123.7 11.5 124.1 12.8 124.1 14.5V15.1H115.7C115.7 16.2 116 17 116.6 17.6C117.2 18.2 118 18.5 119.1 18.5C119.8 18.5 120.4 18.3 120.9 17.9C121.5 17.6 121.9 17.1 122.1 16.4L124 16.9C123.7 17.9 123.1 18.8 122.2 19.4C121.3 20 120.3 20.3 119.1 20.3ZM115.7 13.6L122 13.5C121.9 12.6 121.6 11.9 121 11.4C120.4 10.9 119.7 10.7 118.9 10.7C118 10.7 117.3 11 116.7 11.5C116.1 12 115.7 12.7 115.7 13.6ZM126.4 20V9.2H128.5V10.9H128.6C128.8 10.4 129.2 9.9 129.7 9.5C130.2 9.1 130.8 8.9 131.5 8.9H132.3V11H131.3C130.4 11 129.7 11.3 129.2 11.9C128.7 12.5 128.5 13.4 128.5 14.4V20H126.4Z" fill="currentColor"/><defs><linearGradient id="fcl-g0" x1="17.1" y1="4.6" x2="0" y2="31.3" gradientUnits="userSpaceOnUse"><stop offset="0.1" stop-color="#4A89FF"/><stop offset="0.8" stop-color="#2504FF"/></linearGradient><linearGradient id="fcl-g1" x1="10.2" y1="22.1" x2="9.9" y2="11" gradientUnits="userSpaceOnUse"><stop stop-color="#2504FF"/><stop offset="1" stop-color="#00D5FF"/></linearGradient></defs></svg>
+    <nav class="nv"><a href="#rally">Il test</a><a href="#esempi">Esempi</a><a class="hl" href="#mcp">Guida MCP</a></nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+<div class="hero">
+  <span class="eyebrow"><img class="em" src="https://fonts.gstatic.com/s/e/notoemoji/latest/2696/512.webp" alt="⚖️" onerror="this.replaceWith(document.createTextNode('⚖️'))"> 10 titoli italiani · dal 2018 a oggi</span>
+  <h1>Quanto costa <em>innamorarsi</em> di un titolo</h1>
+  <p class="lead">Ho chiesto a un'AI collegata al Forecaster Terminal di confrontare due investitori sugli stessi dieci titoli: uno non vende mai, l'altro tiene il titolo solo se il fair value è sopra il prezzo. In fondo trovi come collegarla anche tu.</p>
+  <a class="cta" href="#mcp">Come si collega</a>
+</div>
+
+<section id="rally">
+  <h2><img class="em" src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f4ca/512.webp" alt="📊" loading="lazy" onerror="this.replaceWith(document.createTextNode('📊 '))"> Il test in sintesi</h2>
+  <p>Dal 2018 a oggi, trimestre per trimestre. Chi segue il fair value a inizio periodo resta investito se l'ultimo fair value medio pubblicato è sopra il prezzo, altrimenti sta in liquidità. Chi tiene sempre non fa niente. I fair value usati sono solo quelli già pubblicati a quella data.</p>
+  <div class="grid" id="cards"></div>
+
+  <div class="box">
+    <div class="ct">Rendimento totale dal 2018, titolo per titolo</div>
+    <div class="lg2"><span><i style="background:#2f6bff"></i>Tiene sempre</span><span><i style="background:#00b4e6"></i>Segue il fair value</span></div>
+    <div id="rk"></div>
+  </div>
+
+  <ul class="l" style="margin-top:16px">
+    <li><b>Leonardo.</b> Il segnale l'ha fatta vendere nel 2023 a <span class="dn">13,54 €</span>. Oggi vale <span class="up">56,12 €</span>: chi è rimasto ha moltiplicato il capitale per 5,57, chi ha seguito il fair value per 1,34.</li>
+    <li><b>Ferrari.</b> È risultata sopravvalutata in 17 trimestri su 36 e intanto il titolo è andato a <span class="up">×4,16</span>.</li>
+    <li><b>Dove vince il fair value.</b> Solo su Moncler (<span class="up">+109 punti</span>) e Intesa (<span class="up">+57 punti</span>). Enel è pari, perché non è mai risultata sopravvalutata.</li>
+    <li><b>In mediana</b> le due strategie finiscono quasi pari: <span class="up" id="m1"></span> contro <span class="up" id="m2"></span>. La media dice il contrario (<span id="a1"></span> contro <span id="a2"></span>), perché pesano molto Leonardo e Ferrari.</li>
+  </ul>
+
+  <h3 style="margin-top:34px">Una storia per titolo</h3>
+  <div class="box">
+    <div class="ct">Capitale di partenza = 1. Tocca un titolo per cambiare grafico.</div>
+    <div class="chips2" id="pick"></div>
+    <svg id="ch2" class="chart" role="img" aria-label="Capitale nel tempo con le due strategie"></svg>
+    <div class="cap" id="cap2"></div>
+  </div>
+
+  <h3 style="margin-top:34px">Calo massimo</h3>
+  <p>Anche il calo massimo è quasi identico: mediana <span class="dn">−49,0%</span> per entrambe. I crolli più forti, come il Covid nel 2020 o la discesa di Stellantis, sono arrivati quando i titoli risultavano sottovalutati, quindi il fair value ti teneva dentro. A inizio 2020 il segnale teneva investiti 8 titoli su 10: restavano fuori solo Ferrari e Moncler.</p>
+
+  <h3 style="margin-top:34px">Il segnale funziona, ma poco</h3>
+  <div class="box">
+    <div class="ct">Rendimento mediano in un trimestre (normalizzato a 91 giorni)</div>
+    <div class="two" id="grp"></div>
+  </div>
+  <p style="margin-top:12px">Nei trimestri in cui un titolo era sopravvalutato ha reso in mediana meno di quando era sottovalutato, ma la differenza è piccola. In più vendere ti fa perdere i rialzi delle aziende che continuano a crescere.</p>
+
+  <h3 style="margin-top:34px">Oggi</h3>
+  <p>Differenza tra fair value medio e prezzo alla chiusura del 16 dicembre 2026. L'unico dei dieci sopravvalutato è Leonardo.</p>
+  <div class="box"><div id="td"></div></div>
+  <div class="note" style="margin-top:14px">Sono dati storici, non una previsione e non un consiglio di investimento. I rendimenti sono solo di prezzo, senza dividendi, costi e tasse, e la liquidità rende zero.</div>
+</section>
+
+<section id="dettagli">
+  <details>
+    <summary>Tabella: i dieci titoli, una riga ciascuno</summary>
+    <div class="scroll"><table>
+      <thead><tr><th>Titolo</th><th>Tiene sempre</th><th>Fair value</th><th>Calo max sempre</th><th>Calo max FV</th><th>Trim. sopravv.</th></tr></thead>
+      <tbody id="alltb"></tbody>
+    </table></div>
+  </details>
+  <details style="margin-top:12px">
+    <summary>Metodo e limiti</summary>
+    <ul class="l">
+      <li><b>Fair value.</b> Media dei metodi DCF, Peter Lynch, EVA ed EV/Sales, escludendo quelli non applicabili o segnalati come "Too High".</li>
+      <li><b>Regola.</b> A inizio trimestre, investito se il fair value medio pubblicato è sopra il prezzo, altrimenti liquidità. Con la soglia al prezzo +10% il fair value vince su 3 titoli, con il prezzo −20% su 4: il risultato cambia con la regola.</li>
+      <li><b>Storico.</b> I fair value sono "backfill" e possono includere rettifiche successive alla data. Moncler ha fair value semestrali; Generali, Stellantis e Leonardo hanno trimestri mancanti.</li>
+      <li><b>Poste.</b> L'EV/Sales gonfia il suo fair value.</li>
+      <li><b>Calcolo.</b> Rendimenti di prezzo, senza dividendi, costi e tasse; calo massimo misurato sui capitali di fine trimestre. Sono medie storiche, senza intervallo di confidenza.</li>
+    </ul>
+  </details>
+</section>
+
+<!-- ============ MCP ============ -->
+<section id="mcp" class="mcp">
+  <span class="eyebrow">La guida</span>
+  <h2 style="margin-top:12px">Collega un'AI al Forecaster</h2>
+  <p>MCP è lo standard che permette a un assistente AI di collegarsi a strumenti e dati esterni. Con il server MCP del Forecaster l'assistente legge i dati del terminale (stagionalità, COT, insider, fair value, screener) e risponde con quelli, senza andare a memoria.</p>
+
+  <h3>Come funziona</h3>
+  <div class="steps">
+    <div class="step"><p><b>Scrivi la richiesta</b> in italiano.</p></div>
+    <div class="step"><p><b>L'AI sceglie</b> gli strumenti del Forecaster che servono.</p></div>
+    <div class="step"><p><b>Il terminale</b> restituisce i dati.</p></div>
+    <div class="step"><p><b>L'AI fa i conti</b> e risponde.</p></div>
+  </div>
+
+  <h3 style="margin-top:26px">Come lo collego a:</h3>
+  <div class="addr"><code id="addr">https://mcp.forecaster.biz</code><button class="copy" data-copy="https://mcp.forecaster.biz">Copia</button></div>
+  <div class="tiles">
+    <button class="tile on" data-k="claude"><svg class="lg" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M4.709 15.955l4.72-2.647.08-.23-.08-.128H9.2l-.79-.048-2.698-.073-2.339-.097-2.266-.122-.571-.121L0 11.784l.055-.352.48-.321.686.06 1.52.103 2.278.158 1.652.097 2.449.255h.389l.055-.157-.134-.098-.103-.097-2.358-1.596-2.552-1.688-1.336-.972-.724-.491-.364-.462-.158-1.008.656-.722.881.06.225.061.893.686 1.908 1.476 2.491 1.833.365.304.145-.103.019-.073-.164-.274-1.355-2.446-1.446-2.49-.644-1.032-.17-.619a2.97 2.97 0 01-.104-.729L6.283.134 6.696 0l.996.134.42.364.62 1.414 1.002 2.229 1.555 3.03.456.898.243.832.091.255h.158V9.01l.128-1.706.237-2.095.23-2.695.08-.76.376-.91.747-.492.584.28.48.685-.067.444-.286 1.851-.559 2.903-.364 1.942h.212l.243-.242.985-1.306 1.652-2.064.73-.82.85-.904.547-.431h1.033l.76 1.129-.34 1.166-1.064 1.347-.881 1.142-1.264 1.7-.79 1.36.073.11.188-.02 2.856-.606 1.543-.28 1.841-.315.833.388.091.395-.328.807-1.969.486-2.309.462-3.439.813-.042.03.049.061 1.549.146.662.036h1.622l3.02.225.79.522.474.638-.079.485-1.215.62-1.64-.389-3.829-.91-1.312-.329h-.182v.11l1.093 1.068 2.006 1.81 2.509 2.33.127.578-.322.455-.34-.049-2.205-1.657-.851-.747-1.926-1.62h-.128v.17l.444.649 2.345 3.521.122 1.08-.17.353-.608.213-.668-.122-1.374-1.925-1.415-2.167-1.143-1.943-.14.08-.674 7.254-.316.37-.729.28-.607-.461-.322-.747.322-1.476.389-1.924.315-1.53.286-1.9.17-.632-.012-.042-.14.018-1.434 1.967-2.18 2.945-1.726 1.845-.414.164-.717-.37.067-.662.401-.589 2.388-3.036 1.44-1.882.93-1.086-.006-.158h-.055L4.132 18.56l-1.13.146-.487-.456.061-.746.231-.243 1.908-1.312-.006.006z" fill="#D97757" fill-rule="nonzero"></path></svg><span>Claude</span></button>
+    <button class="tile" data-k="chatgpt"><svg class="lg" fill="currentColor" fill-rule="evenodd" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M9.205 8.658v-2.26c0-.19.072-.333.238-.428l4.543-2.616c.619-.357 1.356-.523 2.117-.523 2.854 0 4.662 2.212 4.662 4.566 0 .167 0 .357-.024.547l-4.71-2.759a.797.797 0 00-.856 0l-5.97 3.473zm10.609 8.8V12.06c0-.333-.143-.57-.429-.737l-5.97-3.473 1.95-1.118a.433.433 0 01.476 0l4.543 2.617c1.309.76 2.189 2.378 2.189 3.948 0 1.808-1.07 3.473-2.76 4.163zM7.802 12.703l-1.95-1.142c-.167-.095-.239-.238-.239-.428V5.899c0-2.545 1.95-4.472 4.591-4.472 1 0 1.927.333 2.712.928L8.23 5.067c-.285.166-.428.404-.428.737v6.898zM12 15.128l-2.795-1.57v-3.33L12 8.658l2.795 1.57v3.33L12 15.128zm1.796 7.23c-1 0-1.927-.332-2.712-.927l4.686-2.712c.285-.166.428-.404.428-.737v-6.898l1.974 1.142c.167.095.238.238.238.428v5.233c0 2.545-1.974 4.472-4.614 4.472zm-5.637-5.303l-4.544-2.617c-1.308-.761-2.188-2.378-2.188-3.948A4.482 4.482 0 014.21 6.327v5.423c0 .333.143.571.428.738l5.947 3.449-1.95 1.118a.432.432 0 01-.476 0zm-.262 3.9c-2.688 0-4.662-2.021-4.662-4.519 0-.19.024-.38.047-.57l4.686 2.71c.286.167.571.167.856 0l5.97-3.448v2.26c0 .19-.07.333-.237.428l-4.543 2.616c-.619.357-1.356.523-2.117.523zm5.899 2.83a5.947 5.947 0 005.827-4.756C22.287 18.339 24 15.84 24 13.296c0-1.665-.713-3.282-1.998-4.448.119-.5.19-.999.19-1.498 0-3.401-2.759-5.947-5.946-5.947-.642 0-1.26.095-1.88.31A5.962 5.962 0 0010.205 0a5.947 5.947 0 00-5.827 4.757C1.713 5.447 0 7.945 0 10.49c0 1.666.713 3.283 1.998 4.448-.119.5-.19 1-.19 1.499 0 3.401 2.759 5.946 5.946 5.946.642 0 1.26-.095 1.88-.309a5.96 5.96 0 004.162 1.713z"></path></svg><span>ChatGPT</span></button>
+    <button class="tile" data-k="grok"><svg class="lg" fill="currentColor" fill-rule="evenodd" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"></path></svg><span>Grok</span></button>
+    <button class="tile" data-k="gemini"><svg class="lg" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20.616 10.835a14.147 14.147 0 01-4.45-3.001 14.111 14.111 0 01-3.678-6.452.503.503 0 00-.975 0 14.134 14.134 0 01-3.679 6.452 14.155 14.155 0 01-4.45 3.001c-.65.28-1.318.505-2.002.678a.502.502 0 000 .975c.684.172 1.35.397 2.002.677a14.147 14.147 0 014.45 3.001 14.112 14.112 0 013.679 6.453.502.502 0 00.975 0c.172-.685.397-1.351.677-2.003a14.145 14.145 0 013.001-4.45 14.113 14.113 0 016.453-3.678.503.503 0 000-.975 13.245 13.245 0 01-2.003-.678z" fill="#3186FF"></path><path d="M20.616 10.835a14.147 14.147 0 01-4.45-3.001 14.111 14.111 0 01-3.678-6.452.503.503 0 00-.975 0 14.134 14.134 0 01-3.679 6.452 14.155 14.155 0 01-4.45 3.001c-.65.28-1.318.505-2.002.678a.502.502 0 000 .975c.684.172 1.35.397 2.002.677a14.147 14.147 0 014.45 3.001 14.112 14.112 0 013.679 6.453.502.502 0 00.975 0c.172-.685.397-1.351.677-2.003a14.145 14.145 0 013.001-4.45 14.113 14.113 0 016.453-3.678.503.503 0 000-.975 13.245 13.245 0 01-2.003-.678z" fill="url(#lobe-icons-gemini-0-_R_0_)"></path><path d="M20.616 10.835a14.147 14.147 0 01-4.45-3.001 14.111 14.111 0 01-3.678-6.452.503.503 0 00-.975 0 14.134 14.134 0 01-3.679 6.452 14.155 14.155 0 01-4.45 3.001c-.65.28-1.318.505-2.002.678a.502.502 0 000 .975c.684.172 1.35.397 2.002.677a14.147 14.147 0 014.45 3.001 14.112 14.112 0 013.679 6.453.502.502 0 00.975 0c.172-.685.397-1.351.677-2.003a14.145 14.145 0 013.001-4.45 14.113 14.113 0 016.453-3.678.503.503 0 000-.975 13.245 13.245 0 01-2.003-.678z" fill="url(#lobe-icons-gemini-1-_R_0_)"></path><path d="M20.616 10.835a14.147 14.147 0 01-4.45-3.001 14.111 14.111 0 01-3.678-6.452.503.503 0 00-.975 0 14.134 14.134 0 01-3.679 6.452 14.155 14.155 0 01-4.45 3.001c-.65.28-1.318.505-2.002.678a.502.502 0 000 .975c.684.172 1.35.397 2.002.677a14.147 14.147 0 014.45 3.001 14.112 14.112 0 013.679 6.453.502.502 0 00.975 0c.172-.685.397-1.351.677-2.003a14.145 14.145 0 013.001-4.45 14.113 14.113 0 016.453-3.678.503.503 0 000-.975 13.245 13.245 0 01-2.003-.678z" fill="url(#lobe-icons-gemini-2-_R_0_)"></path><defs><linearGradient gradientUnits="userSpaceOnUse" id="lobe-icons-gemini-0-_R_0_" x1="7" x2="11" y1="15.5" y2="12"><stop stop-color="#08B962"></stop><stop offset="1" stop-color="#08B962" stop-opacity="0"></stop></linearGradient><linearGradient gradientUnits="userSpaceOnUse" id="lobe-icons-gemini-1-_R_0_" x1="8" x2="11.5" y1="5.5" y2="11"><stop stop-color="#F94543"></stop><stop offset="1" stop-color="#F94543" stop-opacity="0"></stop></linearGradient><linearGradient gradientUnits="userSpaceOnUse" id="lobe-icons-gemini-2-_R_0_" x1="3.5" x2="17.5" y1="13.5" y2="12"><stop stop-color="#FABC12"></stop><stop offset=".46" stop-color="#FABC12" stop-opacity="0"></stop></linearGradient></defs></svg><span>Gemini</span></button>
+    <button class="tile" data-k="perplexity"><svg class="lg" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M19.785 0v7.272H22.5V17.62h-2.935V24l-7.037-6.194v6.145h-1.091v-6.152L4.392 24v-6.465H1.5V7.188h2.884V0l7.053 6.494V.19h1.09v6.49L19.786 0zm-7.257 9.044v7.319l5.946 5.234V14.44l-5.946-5.397zm-1.099-.08l-5.946 5.398v7.235l5.946-5.234V8.965zm8.136 7.58h1.844V8.349H13.46l6.105 5.54v2.655zm-8.982-8.28H2.59v8.195h1.8v-2.576l6.192-5.62zM5.475 2.476v4.71h5.115l-5.115-4.71zm13.219 0l-5.115 4.71h5.115v-4.71z" fill="#22B8CD" fill-rule="nonzero"></path></svg><span>Perplexity</span></button>
+  </div>
+  <div class="panel">
+    <div class="pn" data-k="claude"><ol class="s">
+      <li>Apri <a href="https://claude.ai/directory/forecaster-terminal" target="_blank" rel="noopener">la pagina di Forecaster su Claude</a> e premi <b>Add</b>.</li>
+      <li>Accedi a Forecaster e premi <b>Authorize</b>.</li>
+      <li>In una nuova chat, Forecaster è tra i connettori.</li></ol></div>
+    <div class="pn" data-k="chatgpt" hidden><ol class="s">
+      <li>Apri <b>Plugins</b>, premi <b>Add</b> e poi <b>Add custom MCP server</b>.</li>
+      <li>Nome <b>Forecaster</b>, indirizzo del server qui sopra.</li>
+      <li>Spunta <b>I understand and want to continue</b> e premi <b>Create as a plugin</b>.</li>
+      <li>Accedi a Forecaster e premi <b>Authorize</b>.</li>
+      <li>In chat scrivi <b>@</b> e scegli Forecaster.</li></ol></div>
+    <div class="pn" data-k="grok" hidden><ol class="s">
+      <li>Vai su <a href="https://grok.com/connectors" target="_blank" rel="noopener">grok.com/connectors</a> e aggiungi un connettore personalizzato.</li>
+      <li>Nome <b>Forecaster</b>, indirizzo del server qui sopra.</li>
+      <li>Premi <b>Add MCP</b>, accedi e autorizza.</li></ol></div>
+    <div class="pn" data-k="gemini" hidden><ol class="s">
+      <li>Apri l'ingranaggio, poi <b>Developer Mode</b> e <b>Create new</b>.</li>
+      <li>Incolla l'indirizzo, premi <b>Next</b>, spunta la casella, poi <b>Connect</b> e <b>Agree and continue</b>.</li>
+      <li>Accedi, premi <b>Authorize</b> e poi <b>Connect</b> per salvare. Tieni attiva <b>Keep Activity</b>.</li>
+      <li>In chat scrivi <b>@</b> e scegli Forecaster.</li></ol></div>
+    <div class="pn" data-k="perplexity" hidden><p style="margin:0">Si collega dalla pagina dei <a href="https://www.perplexity.ai/account/connectors" target="_blank" rel="noopener">connettori di Perplexity</a>. I passaggi esatti sono nella <a href="https://forecaster.biz/mcp/" target="_blank" rel="noopener">guida del Forecaster</a>.</p></div>
+  </div>
+  <p class="small">Per Cursor, VS Code, Claude Code e Codex c'è la <a href="https://forecaster.biz/mcp/" target="_blank" rel="noopener">guida completa</a>. C'è una prova gratuita di 7 giorni. L'MCP è un componente aggiuntivo: i piani sono su <a href="https://forecaster.biz/pricing/" target="_blank" rel="noopener">forecaster.biz/pricing</a>.</p>
+
+  <h3 id="esempi" style="margin-top:30px">Cosa puoi chiedere</h3>
+  <p>Tocca <b>Copia</b> e incolla la richiesta nella chat. Cambia importi e periodi come preferisci.</p>
+  <div class="ex" id="ex"></div>
+
+  <div class="limit">
+    <h3>Il limite è la fantasia</h3>
+    <p>Gli esempi sono solo un punto di partenza. L'AI legge i dati del Forecaster e li elabora con il calcolo in codice, quindi qualsiasi ragionamento che puoi scrivere come procedura sui dati si può provare, anche con più strumenti insieme. Descrivi l'idea come la spiegheresti a un collega e lascia che sia l'AI a trovare gli strumenti e a fare i conti.</p>
+    <div class="chips"><span>una tua strategia da mettere alla prova</span><span>due strumenti messi a confronto</span><span>un'idea letta su un libro o in rete</span><span>una regola che usi da anni</span><span>il caso che nessuno ha mai testato</span></div>
+    <p class="small" style="margin-bottom:0">Ogni risultato è storico e senza intervallo di confidenza: non è una previsione.</p>
+  </div>
+
+  <h3 style="margin-top:30px">Guarda il video</h3>
+  <a class="video" href="https://www.youtube.com/watch?v=aaO8M8KxdQI&amp;t=145s" target="_blank" rel="noopener">
+    <div class="th"><img src="https://siarheitsiarentsyeu-biz.github.io/rally-natale-forecaster/thumb.jpg" alt="Anteprima del video: Forecaster MCP" loading="lazy"><span class="play"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="#0b0b0f"/></svg></span></div>
+    <div class="vt"><div class="vl">YouTube</div><div class="vn">IL FUTURO DEGLI INVESTIMENTI (e del trading) CON L'MCP</div><div class="vs">Come funziona l'MCP e gli aggiornamenti del Forecaster. Il link parte dal minuto 2:25.</div></div>
+  </a>
+
+  <div class="end">
+    <a class="cta" href="https://forecaster.biz/mcp/" target="_blank" rel="noopener">Collega il tuo assistente</a>
+    <a class="visit" href="https://forecaster.biz/" target="_blank" rel="noopener"><span>Vai su</span><svg class="fcl" viewBox="0 0 170 27" fill="none" role="img" aria-label="Forecaster.biz"><path opacity="0.4" d="M134.9 20.3C134.6 20.3 134.4 20.2 134.1 20C133.9 19.8 133.8 19.5 133.8 19.2C133.8 18.9 133.9 18.7 134.1 18.5C134.4 18.3 134.6 18.2 134.9 18.2C135.1 18.2 135.4 18.3 135.6 18.5C135.8 18.7 135.9 18.9 135.9 19.2C135.9 19.5 135.8 19.8 135.6 20C135.4 20.2 135.1 20.3 134.9 20.3ZM145 20.3V20.3C143.3 20.3 142 19.6 141.1 18.2H141V20H139.8V4.4H141.1V11.1H141.2C141.3 11 141.4 10.8 141.6 10.6C141.7 10.4 142 10.2 142.3 9.9C142.5 9.6 142.9 9.4 143.4 9.2C143.9 9.1 144.5 9 145 9C146.6 9 147.9 9.5 148.8 10.5C149.8 11.6 150.3 12.9 150.3 14.6C150.3 16.3 149.8 17.7 148.8 18.7C147.8 19.8 146.6 20.3 145 20.3ZM145 19.1L145 19.1C146.1 19.1 147.1 18.7 147.8 17.9C148.6 17.1 148.9 16 148.9 14.6C148.9 13.3 148.6 12.2 147.8 11.4C147.1 10.6 146.1 10.2 145 10.2C143.8 10.2 142.9 10.6 142.2 11.4C141.4 12.3 141.1 13.3 141.1 14.6C141.1 15.9 141.4 17 142.1 17.8C142.9 18.7 143.8 19.1 145 19.1ZM155.6 7.2H155.6C155.3 7.2 155.1 7 154.9 6.8C154.7 6.6 154.6 6.4 154.6 6.1C154.6 5.8 154.7 5.5 154.9 5.3C155.1 5.1 155.4 5 155.6 5C156 5 156.2 5.1 156.4 5.3C156.6 5.5 156.7 5.8 156.7 6.1C156.7 6.4 156.6 6.6 156.4 6.8C156.2 7 156 7.2 155.6 7.2ZM155 20V10.3H152.9V9.2H156.3V20H155ZM160.2 20V18.3L166.9 10.5V10.4H160.3V9.2H168.2V10.8L161.4 18.8V18.9H168.3V20H160.2Z" fill="currentColor"/><path d="M21.4 11.1H17.3C17 11.1 16.8 11 16.6 10.8L12 6.3C11.3 5.5 10.1 5.5 9.3 6.3L5.3 10.4C5 10.6 4.5 10.4 4.5 10V6.2C4.5 6.1 4.6 5.9 4.6 5.9L8.1 2.4L10.4 0.1C10.5 -0 10.8 -0 11 0.1L12.1 1.3L21.6 10.7C21.7 10.8 21.6 11.1 21.4 11.1Z" fill="currentColor"/><path d="M0.2 11H4.4C4.6 11 4.9 11.1 5.1 11.3L9.6 15.8C10.3 16.6 11.5 16.6 12.3 15.8L16.4 11.7C16.6 11.5 17.1 11.7 17.1 12V15.9C17.1 16 17.1 16.2 17 16.2L13.5 19.7L11.2 22C11.1 22.1 10.8 22.1 10.6 22L9.5 20.8L0.1 11.4C-0.1 11.3 0 11 0.2 11L0.2 11Z" fill="url(#fcl-g0)"/><path d="M0.2 11H4.4C4.6 11 4.9 11.1 5.1 11.3L9.6 15.8C10.3 16.6 11.5 16.6 12.3 15.8L16.4 11.7C16.6 11.5 17.1 11.7 17.1 12V15.9C17.1 16 17.1 16.2 17 16.2L13.5 19.7L11.2 22C11.1 22.1 10.8 22.1 10.6 22L9.5 20.8L0.1 11.4C-0.1 11.3 0 11 0.2 11L0.2 11Z" fill="url(#fcl-g1)"/><path d="M26.9 20V5.5H35.5V7.4H29V11.9H35V13.8H29V20H26.9ZM42.4 20.3V20.3C40.7 20.3 39.4 19.8 38.3 18.7C37.2 17.6 36.7 16.2 36.7 14.6C36.7 13 37.2 11.6 38.3 10.5C39.4 9.4 40.7 8.9 42.4 8.9C44 8.9 45.4 9.4 46.5 10.5C47.5 11.6 48.1 13 48.1 14.6C48.1 16.2 47.5 17.6 46.5 18.6C45.4 19.7 44 20.3 42.4 20.3ZM42.4 18.4C43.4 18.4 44.3 18 45 17.3C45.7 16.6 46 15.7 46 14.6C46 13.5 45.7 12.6 45 11.9C44.3 11.2 43.4 10.8 42.4 10.8C41.3 10.8 40.5 11.2 39.8 11.9C39.1 12.6 38.8 13.5 38.8 14.6C38.8 15.7 39.1 16.6 39.8 17.3C40.5 18 41.3 18.4 42.4 18.4ZM50.3 20V9.2H52.3V10.9H52.5C52.7 10.4 53.1 9.9 53.6 9.5C54.1 9.1 54.7 8.9 55.4 8.9H56.2V11H55.1C54.2 11 53.5 11.3 53.1 11.9C52.6 12.5 52.4 13.4 52.4 14.4V20H50.3ZM62.4 20.3H62.3C60.7 20.3 59.4 19.8 58.4 18.7C57.4 17.6 56.9 16.3 56.9 14.6C56.9 12.9 57.4 11.5 58.4 10.5C59.5 9.4 60.7 8.9 62.2 8.9C63.9 8.9 65.1 9.4 66.1 10.4C67 11.5 67.5 12.8 67.5 14.5V15.1H59C59.1 16.2 59.4 17 60 17.6C60.6 18.2 61.4 18.5 62.4 18.5C63.1 18.5 63.7 18.3 64.3 17.9C64.9 17.6 65.2 17.1 65.4 16.4L67.3 16.9C67 17.9 66.4 18.8 65.5 19.4C64.7 20 63.6 20.3 62.4 20.3ZM59 13.6L65.3 13.5C65.3 12.6 65 11.9 64.4 11.4C63.8 10.9 63.1 10.7 62.2 10.7C61.4 10.7 60.7 11 60 11.5C59.4 12 59.1 12.7 59 13.6ZM74.6 20.3H74.6C72.9 20.3 71.6 19.7 70.6 18.6C69.5 17.6 69 16.2 69 14.6C69 13 69.5 11.6 70.6 10.5C71.6 9.4 73 8.9 74.6 8.9C75.8 8.9 76.9 9.3 77.9 9.9C78.8 10.6 79.5 11.6 79.8 12.9L77.8 13.3C77.6 12.6 77.3 12 76.7 11.5C76.1 11 75.4 10.8 74.7 10.8C73.6 10.8 72.8 11.2 72.1 11.9C71.5 12.6 71.1 13.5 71.1 14.6C71.1 15.7 71.5 16.6 72.1 17.3C72.8 18 73.7 18.4 74.7 18.4C75.5 18.4 76.1 18.1 76.7 17.7C77.3 17.2 77.7 16.6 77.8 15.9L79.8 16.3C79.5 17.5 78.9 18.5 77.9 19.2C77 19.9 75.9 20.3 74.6 20.3ZM86.5 20.3L86.5 20.3C84.9 20.3 83.7 19.8 82.7 18.7C81.7 17.6 81.2 16.2 81.2 14.6C81.2 13 81.7 11.6 82.7 10.5C83.6 9.4 84.9 8.9 86.3 8.9C87.8 8.9 89 9.5 89.8 10.7H90V9.2H92.1V17.7C92.1 18 92.3 18.2 92.6 18.2H93.1V20H91.6C91.2 20 90.8 19.9 90.5 19.6C90.2 19.3 90.1 19 90.1 18.5H89.9C89.1 19.7 87.9 20.3 86.5 20.3ZM86.7 18.4V18.4C87.7 18.4 88.5 18.1 89.1 17.3C89.8 16.6 90.1 15.7 90.1 14.7C90.1 13.5 89.7 12.6 89.1 11.9C88.5 11.2 87.6 10.8 86.7 10.8C85.7 10.8 84.9 11.2 84.3 11.9C83.6 12.6 83.3 13.5 83.3 14.6C83.3 15.7 83.6 16.7 84.3 17.4C84.9 18.1 85.7 18.4 86.7 18.4ZM99.1 20.3L99 20.3C97.8 20.3 96.8 20 96.1 19.4C95.3 18.8 94.8 18 94.7 17L96.6 16.6C96.8 17.8 97.6 18.5 99.1 18.5C99.8 18.5 100.3 18.3 100.7 18.1C101 17.8 101.2 17.4 101.2 16.9C101.2 16.5 101 16.1 100.6 15.9C100.2 15.6 99.7 15.4 99.1 15.3C98.5 15.2 97.9 15.1 97.3 14.9C96.7 14.7 96.1 14.4 95.7 14C95.3 13.5 95.1 12.8 95.1 12C95.1 11.1 95.5 10.3 96.2 9.7C96.9 9.2 97.9 8.9 99.1 8.9C100.1 8.9 101 9.1 101.7 9.7C102.5 10.2 102.9 10.9 103.1 11.9L101.3 12.4C101.2 11.9 100.9 11.4 100.5 11.2C100.1 10.9 99.6 10.7 99 10.7C98.4 10.7 98 10.8 97.6 11.1C97.3 11.3 97.1 11.7 97.1 12.1C97.1 12.5 97.3 12.8 97.7 13C98.2 13.2 98.7 13.4 99.3 13.5C99.9 13.6 100.6 13.7 101.2 13.9C101.8 14 102.3 14.3 102.8 14.8C103.2 15.3 103.4 15.9 103.4 16.8C103.4 17.8 103 18.7 102.2 19.3C101.4 20 100.4 20.3 99.1 20.3ZM110.2 20V20C109.2 20 108.3 19.8 107.7 19.2C107.1 18.7 106.8 17.9 106.8 16.8V10.9H104.9V9.2H107V6.1H108.9V9.2H112.1V10.9H108.9V16.8C108.9 17.3 109 17.6 109.2 17.9C109.4 18.1 109.8 18.2 110.3 18.2H112V20H110.2ZM119.1 20.3H119C117.3 20.3 116 19.8 115 18.7C114 17.6 113.5 16.3 113.5 14.6C113.5 12.9 114 11.5 115.1 10.5C116.1 9.4 117.4 8.9 118.9 8.9C120.5 8.9 121.8 9.4 122.7 10.4C123.7 11.5 124.1 12.8 124.1 14.5V15.1H115.7C115.7 16.2 116 17 116.6 17.6C117.2 18.2 118 18.5 119.1 18.5C119.8 18.5 120.4 18.3 120.9 17.9C121.5 17.6 121.9 17.1 122.1 16.4L124 16.9C123.7 17.9 123.1 18.8 122.2 19.4C121.3 20 120.3 20.3 119.1 20.3ZM115.7 13.6L122 13.5C121.9 12.6 121.6 11.9 121 11.4C120.4 10.9 119.7 10.7 118.9 10.7C118 10.7 117.3 11 116.7 11.5C116.1 12 115.7 12.7 115.7 13.6ZM126.4 20V9.2H128.5V10.9H128.6C128.8 10.4 129.2 9.9 129.7 9.5C130.2 9.1 130.8 8.9 131.5 8.9H132.3V11H131.3C130.4 11 129.7 11.3 129.2 11.9C128.7 12.5 128.5 13.4 128.5 14.4V20H126.4Z" fill="currentColor"/><defs><linearGradient id="fcl-g0" x1="17.1" y1="4.6" x2="0" y2="31.3" gradientUnits="userSpaceOnUse"><stop offset="0.1" stop-color="#4A89FF"/><stop offset="0.8" stop-color="#2504FF"/></linearGradient><linearGradient id="fcl-g1" x1="10.2" y1="22.1" x2="9.9" y2="11" gradientUnits="userSpaceOnUse"><stop stop-color="#2504FF"/><stop offset="1" stop-color="#00D5FF"/></linearGradient></defs></svg><span class="ar">↗</span></a>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p class="disc">Dati storici dal Forecaster Terminal al 15 dicembre 2026. I risultati passati non garantiscono quelli futuri e le richieste di esempio non sono consigli di investimento.</p>
+    <p><b>ELP SA</b><br>Corso San Gottardo 8A, 6830 Chiasso, Switzerland<br><a href="tel:+41912281077">+41 91 2281077</a><br><a href="mailto:info@forecaster.biz">info@forecaster.biz</a></p>
+    <p>Copyright © 2026 Forecaster. All rights reserved.</p>
+  </div>
+</footer>
+
+<script>
+const D = {"summary":[{"name":"Ferrari","ticker":"RACE.MI","n":36,"hold":3.15750286368843,"fv":2.59638343969308,"diff":-56.1119423995347,"dd_hold":-0.311412913986181,"dd_fv":-0.305455419370344,"over":17,"best":"Tiene sempre"},{"name":"Enel","ticker":"ENEL.MI","n":35,"hold":0.941291585127202,"fv":0.941291585127202,"diff":0,"dd_hold":-0.502944640753828,"dd_fv":-0.502944640753828,"over":0,"best":"Pari"},{"name":"Intesa Sanpaolo","ticker":"ISP.MI","n":36,"hold":0.974545454545455,"fv":1.54304703476483,"diff":56.8501580219372,"dd_hold":-0.496621621621622,"dd_fv":-0.496621621621622,"over":4,"best":"Segue fair value"},{"name":"UniCredit","ticker":"UCG.MI","n":36,"hold":3.83704646721833,"fv":2.23965819149247,"diff":-159.738827572586,"dd_hold":-0.585537918871252,"dd_fv":-0.585537918871252,"over":5,"best":"Tiene sempre"},{"name":"Eni","ticker":"ENI.MI","n":36,"hold":0.623282718727405,"fv":0.445251783205067,"diff":-17.8030935522338,"dd_hold":-0.590073529411765,"dd_fv":-0.554826612623848,"over":8,"best":"Tiene sempre"},{"name":"Generali","ticker":"G.MI","n":32,"hold":1.90745672436751,"fv":1.83688415446072,"diff":-7.05725699067914,"dd_hold":-0.350081037277147,"dd_fv":-0.350081037277147,"over":1,"best":"Tiene sempre"},{"name":"Stellantis","ticker":"STLAM.MI","n":32,"hold":-0.829815303430079,"fv":-0.850499679931274,"diff":-2.06843765011951,"dd_hold":-0.898744113029827,"dd_fv":-0.872025700042807,"over":4,"best":"Tiene sempre"},{"name":"Leonardo","ticker":"LDO.MI","n":24,"hold":4.56746031746032,"fv":0.343253968253968,"diff":-422.420634920635,"dd_hold":-0.483613817537644,"dd_fv":-0.483613817537644,"over":8,"best":"Tiene sempre"},{"name":"Moncler","ticker":"MONC.MI","n":18,"hold":0.346511627906976,"fv":1.44078014488601,"diff":109.426851697903,"dd_hold":-0.459720062208398,"dd_fv":-0.4515314177455,"over":6,"best":"Segue fair value"},{"name":"Poste Italiane","ticker":"PST.MI","n":36,"hold":2.70793650793651,"fv":2.02432661401691,"diff":-68.3609893919596,"dd_hold":-0.347024308466052,"dd_fv":-0.347024308466052,"over":4,"best":"Tiene sempre"}],"median":["Mediana",null,null,1.44100108945648,1.49191358982542,null,-0.490117719579633,-0.490117719579633,null,null],"mean":["Media",null,null,1.82332189635481,1.2560377235969,null,-0.502577396316372,-0.494966249431004,null,null],"today":[{"name":"Ferrari","ticker":"RACE.MI","price":362.95,"fv":426.99,"delta":0.176443036230886,"verdict":"Sottovalutato","dcf":587.13,"lynch":385.25,"eva":363.47,"evs":372.11,"note":null},{"name":"Enel","ticker":"ENEL.MI","price":9.92,"fv":13.78,"delta":0.389112903225807,"verdict":"Sottovalutato","dcf":28.91,"lynch":9.22,"eva":8.93,"evs":8.05,"note":null},{"name":"Intesa Sanpaolo","ticker":"ISP.MI","price":5.43,"fv":5.99,"delta":0.103130755064457,"verdict":"Sottovalutato","dcf":7.97,"lynch":5.47,"eva":7.63,"evs":2.9,"note":null},{"name":"UniCredit","ticker":"UCG.MI","price":75.99,"fv":80.41,"delta":0.058165548098434,"verdict":"Sottovalutato","dcf":84.31,"lynch":63.51,"eva":93.4,"evs":"n.a.","note":"EV/Sales non applicabile, escluso dalla media"},{"name":"Eni","ticker":"ENI.MI","price":22.45,"fv":28.84,"delta":0.284632516703786,"verdict":"Sottovalutato","dcf":30.34,"lynch":28.79,"eva":37.62,"evs":18.6,"note":null},{"name":"Generali","ticker":"G.MI","price":43.67,"fv":53.34,"delta":0.221433478360431,"verdict":"Sottovalutato","dcf":177.02,"lynch":46.77,"eva":57.11,"evs":56.15,"note":"DCF segnato «Too High», escluso dalla media"},{"name":"Stellantis","ticker":"STLAM.MI","price":2.58,"fv":6.54,"delta":1.53488372093023,"verdict":"Sottovalutato","dcf":11.96,"lynch":1.85,"eva":"n.a.","evs":5.8,"note":"EVA non applicabile, escluso dalla media"},{"name":"Leonardo","ticker":"LDO.MI","price":56.12,"fv":39.55,"delta":-0.295260156806843,"verdict":"Sopravvalutato","dcf":"n.a.","lynch":"n.a.","eva":"n.a.","evs":39.55,"note":"Solo EV/Sales applicabile"},{"name":"Moncler","ticker":"MONC.MI","price":34.74,"fv":54.88,"delta":0.579735175590098,"verdict":"Sottovalutato","dcf":76.35,"lynch":46.69,"eva":46.83,"evs":49.65,"note":null},{"name":"Poste Italiane","ticker":"PST.MI","price":23.36,"fv":38.34,"delta":0.641267123287671,"verdict":"Sottovalutato","dcf":21.23,"lynch":26.04,"eva":35.48,"evs":70.6,"note":"EV/Sales molto sopra gli altri metodi"}],"groups":{"over":{"n":57,"med":0.03459899888745199,"mean":0.03158047506894121,"pos":0.5964912280701754},"under":{"n":264,"med":0.04887743354198626,"mean":0.03376355327798519,"pos":0.6136363636363636}},"curves":{"RACE.MI":[["2018-04-03",98.3,1.126,1.126,1],["2018-07-02",115,1.3173,1.126,0],["2018-10-01",119.25,1.366,1.126,0],["2019-01-02",86.52,0.9911,1.126,0],["2019-04-01",120.8,1.3837,1.5721,1],["2019-07-01",144.05,1.6501,1.5721,0],["2019-09-30",141.55,1.6214,1.5721,0],["2020-01-02",149.55,1.7131,1.5721,0],["2020-03-31",141.55,1.6214,1.5721,0],["2020-06-30",151.85,1.7394,1.6865,1],["2020-09-30",156.65,1.7944,1.6865,0],["2021-01-04",187.6,2.1489,1.6865,0],["2021-03-31",178.35,2.043,1.6865,0],["2021-06-30",174,1.9931,1.6865,0],["2021-09-30",180.95,2.0727,1.6865,0],["2022-01-03",228.2,2.614,2.1269,1],["2022-03-31",198.7,2.2761,2.1269,0],["2022-06-30",175.2,2.0069,1.8754,1],["2022-09-30",191.7,2.1959,2.052,1],["2023-01-02",202.5,2.3196,2.1676,1],["2023-03-31",249.3,2.8557,2.6686,1],["2023-06-30",299.5,3.4307,2.6686,0],["2023-10-02",282.8,3.2394,2.6686,0],["2024-01-02",307.4,3.5212,2.9007,1],["2024-04-02",391.3,4.4822,3.6924,1],["2024-07-01",382.2,4.378,3.6924,0],["2024-09-30",419.7,4.8076,4.0547,1],["2025-01-02",409.2,4.6873,4.0547,0],["2025-03-31",392.2,4.4926,3.8862,1],["2025-06-30",416.1,4.7663,4.123,1],["2025-09-30",411.6,4.7148,4.0784,1],["2026-01-02",316.3,3.6231,3.1341,1],["2026-03-31",289,3.3104,2.8636,1],["2026-06-30",324.35,3.7153,3.2139,1],["2026-09-30",346.4,3.9679,3.4324,1],["2026-12-16",362.95,4.1575,3.5964,1]],"ENEL.MI":[["2018-04-03",4.96,0.9706,0.9706,1],["2018-07-02",4.74,0.9276,0.9276,1],["2018-10-01",4.38,0.8571,0.8571,1],["2019-01-02",5.08,0.9941,0.9941,1],["2019-04-01",5.66,1.1076,1.1076,1],["2019-07-01",6.13,1.1996,1.1996,1],["2019-09-30",6.85,1.3405,1.3405,1],["2020-01-02",7.21,1.411,1.411,1],["2020-03-31",6.34,1.2407,1.2407,1],["2020-06-30",7.68,1.5029,1.5029,1],["2020-09-30",7.42,1.4521,1.4521,1],["2021-01-04",8.46,1.6556,1.6556,1],["2021-03-31",8.49,1.6614,1.6614,1],["2021-06-30",7.83,1.5323,1.5323,1],["2021-09-30",6.65,1.3014,1.3014,1],["2022-01-03",7.2,1.409,1.409,1],["2022-03-31",6.07,1.1879,1.1879,1],["2022-06-30",5.22,1.0215,1.0215,1],["2022-09-30",4.22,0.8258,0.8258,1],["2023-01-02",5.17,1.0117,1.0117,1],["2023-03-31",5.63,1.1018,1.1018,1],["2023-06-30",6.17,1.2074,1.2074,1],["2023-10-02",5.66,1.1076,1.1076,1],["2024-01-02",6.71,1.3131,1.3131,1],["2024-04-02",5.99,1.1722,1.1722,1],["2024-07-01",6.61,1.2935,1.2935,1],["2024-09-30",7.18,1.4051,1.4051,1],["2025-01-02",7.03,1.3757,1.3757,1],["2025-03-31",7.5,1.4677,1.4677,1],["2025-06-30",8.06,1.5773,1.5773,1],["2025-09-30",8.07,1.5793,1.5793,1],["2026-01-02",9,1.7613,1.7613,1],["2026-03-31",9.38,1.8356,1.8356,1],["2026-06-30",10.05,1.9667,1.9667,1],["2026-12-16",9.92,1.9413,1.9413,1]],"ISP.MI":[["2018-04-03",2.96,1.0764,1.0764,1],["2018-07-02",2.47,0.8982,0.8982,1],["2018-10-01",2.12,0.7709,0.7709,1],["2019-01-02",1.91,0.6945,0.6945,1],["2019-04-01",2.21,0.8036,0.8036,1],["2019-07-01",1.87,0.68,0.68,1],["2019-09-30",2.18,0.7927,0.7927,1],["2020-01-02",2.38,0.8655,0.8655,1],["2020-03-31",1.49,0.5418,0.5418,1],["2020-06-30",1.7,0.6182,0.6182,1],["2020-09-30",1.6,0.5818,0.5818,1],["2021-01-04",1.91,0.6945,0.6945,1],["2021-03-31",2.31,0.84,0.84,1],["2021-06-30",2.33,0.8473,0.8473,1],["2021-09-30",2.45,0.8909,0.8909,1],["2022-01-03",2.35,0.8545,0.8545,1],["2022-03-31",2.08,0.7564,0.7564,1],["2022-06-30",1.78,0.6473,0.6473,1],["2022-09-30",1.7,0.6182,0.6182,1],["2023-01-02",2.12,0.7709,0.7709,1],["2023-03-31",2.37,0.8618,0.8618,1],["2023-06-30",2.4,0.8727,0.8727,1],["2023-10-02",2.41,0.8764,0.8764,1],["2024-01-02",2.69,0.9782,0.9782,1],["2024-04-02",3.35,1.2182,1.2182,1],["2024-07-01",3.58,1.3018,1.3018,1],["2024-09-30",3.84,1.3964,1.3964,1],["2025-01-02",3.85,1.4,1.4,1],["2025-03-31",4.73,1.72,1.72,1],["2025-06-30",4.89,1.7782,1.72,0],["2025-09-30",5.61,2.04,1.9733,1],["2026-01-02",5.96,2.1673,1.9733,0],["2026-03-31",5.16,1.8764,1.9733,0],["2026-06-30",5.99,2.1782,2.2907,1],["2026-09-30",6.65,2.4182,2.543,1],["2026-12-16",5.43,1.9745,2.543,0]],"UCG.MI":[["2018-04-03",17.01,1.0827,1,0],["2018-07-02",14.24,0.9064,0.8372,1],["2018-10-01",12.66,0.8059,0.7443,1],["2019-01-02",9.77,0.6219,0.5744,1],["2019-04-01",11.92,0.7588,0.7008,1],["2019-07-01",10.66,0.6785,0.6267,1],["2019-09-30",10.82,0.6887,0.6361,1],["2020-01-02",13.49,0.8587,0.7931,1],["2020-03-31",7.15,0.4551,0.4203,1],["2020-06-30",8.19,0.5213,0.4815,1],["2020-09-30",7.05,0.4488,0.4145,1],["2021-01-04",7.58,0.4825,0.4456,1],["2021-03-31",9.01,0.5735,0.5297,1],["2021-06-30",9.95,0.6334,0.585,1],["2021-09-30",11.5,0.732,0.6761,1],["2022-01-03",13.75,0.8752,0.8083,1],["2022-03-31",9.86,0.6276,0.5797,1],["2022-06-30",9.07,0.5773,0.5332,1],["2022-09-30",10.46,0.6658,0.6149,1],["2023-01-02",13.45,0.8561,0.7907,1],["2023-03-31",17.41,1.1082,1.0235,1],["2023-06-30",21.26,1.3533,1.2499,1],["2023-10-02",22.06,1.4042,1.2969,1],["2024-01-02",25.03,1.5933,1.4715,1],["2024-04-02",35.15,2.2374,2.0664,1],["2024-07-01",36.21,2.3049,2.1287,1],["2024-09-30",39.37,2.506,2.3145,1],["2025-01-02",38.38,2.443,2.2563,1],["2025-03-31",51.53,3.2801,3.0294,1],["2025-06-30",56.91,3.6225,3.0294,0],["2025-09-30",64.47,4.1038,3.4318,1],["2026-01-02",71.04,4.522,3.7816,1],["2026-03-31",60.86,3.874,3.2397,1],["2026-06-30",78.26,4.9815,3.2397,0],["2026-09-30",82.9,5.2769,3.2397,0],["2026-12-16",75.99,4.837,3.2397,0]],"ENI.MI":[["2018-04-03",14.43,1.0434,1.0434,1],["2018-07-02",15.77,1.1403,1.1403,1],["2018-10-01",16.32,1.18,1.18,1],["2019-01-02",13.78,0.9964,0.9964,1],["2019-04-01",15.83,1.1446,1.1446,1],["2019-07-01",14.64,1.0586,1.0586,1],["2019-09-30",14.03,1.0145,1.0145,1],["2020-01-02",14.01,1.013,1.013,1],["2020-03-31",9.22,0.6667,0.6667,1],["2020-06-30",8.49,0.6139,0.6667,0],["2020-09-30",6.69,0.4837,0.5253,1],["2021-01-04",8.45,0.611,0.6635,1],["2021-03-31",10.49,0.7585,0.6635,0],["2021-06-30",10.27,0.7426,0.6635,0],["2021-09-30",11.55,0.8351,0.6635,0],["2022-01-03",12.41,0.8973,0.6635,0],["2022-03-31",13.29,0.961,0.6635,0],["2022-06-30",11.33,0.8192,0.5657,1],["2022-09-30",10.91,0.7889,0.5447,1],["2023-01-02",13.71,0.9913,0.6845,1],["2023-03-31",12.91,0.9335,0.6446,1],["2023-06-30",13.18,0.953,0.658,1],["2023-10-02",14.9,1.0774,0.7439,1],["2024-01-02",15.56,1.1251,0.7769,1],["2024-04-02",15.03,1.0868,0.7504,1],["2024-07-01",14.53,1.0506,0.7254,1],["2024-09-30",13.68,0.9892,0.683,1],["2025-01-02",13.46,0.9732,0.672,1],["2025-03-31",14.3,1.034,0.714,1],["2025-06-30",13.76,0.9949,0.687,1],["2025-09-30",14.87,1.0752,0.7424,1],["2026-01-02",16.36,1.1829,0.8168,1],["2026-03-31",24.85,1.7968,1.2407,1],["2026-06-30",20.62,1.491,1.2407,0],["2026-09-30",24.02,1.7368,1.4453,1],["2026-12-16",22.45,1.6233,1.4453,0]],"G.MI":[["2018-04-03",15.67,1.0433,1.0433,1],["2018-07-02",14.17,0.9434,0.9434,1],["2018-10-01",14.82,0.9867,0.9867,1],["2019-01-02",14.51,0.966,0.966,1],["2019-04-01",16.67,1.1099,1.1099,1],["2019-07-01",16.63,1.1072,1.1072,1],["2019-09-30",17.78,1.1838,1.1838,1],["2020-01-02",18.51,1.2324,1.2324,1],["2020-03-31",12.41,0.8262,0.8262,1],["2020-06-30",13.47,0.8968,0.8968,1],["2020-09-30",12.03,0.8009,0.8009,1],["2021-01-04",14.07,0.9368,0.9368,1],["2021-03-31",17.06,1.1358,1.1358,1],["2021-06-30",16.91,1.1258,1.1258,1],["2021-09-30",18.39,1.2244,1.2244,1],["2022-01-03",18.82,1.253,1.253,1],["2022-03-31",20.77,1.3828,1.3828,1],["2022-06-30",15.23,1.014,1.014,1],["2022-09-30",14.02,0.9334,0.9334,1],["2023-01-02",16.77,1.1165,1.1165,1],["2023-03-31",18.38,1.2237,1.2237,1],["2023-06-30",18.62,1.2397,1.2397,1],["2023-10-02",19.08,1.2703,1.2703,1],["2024-01-02",19.36,1.2889,1.2889,1],["2024-04-02",23.42,1.5593,1.5593,1],["2024-07-01",23.93,1.5932,1.5932,1],["2025-01-02",27.6,1.8375,1.8375,1],["2025-03-31",32.38,2.1558,2.1558,1],["2025-06-30",30.21,2.0113,2.0113,1],["2026-01-02",35.79,2.3828,2.3828,1],["2026-06-30",42.61,2.8369,2.8369,1],["2026-12-16",43.67,2.9075,2.8369,0]],"STLAM.MI":[["2018-04-03",17.71,1.1682,1.1682,1],["2018-07-02",16.34,1.0778,1.0778,1],["2018-10-01",15.49,1.0218,1.0218,1],["2019-01-02",12.57,0.8292,0.8292,1],["2019-04-01",13.59,0.8964,0.8964,1],["2019-07-01",12.35,0.8146,0.8146,1],["2019-09-30",11.87,0.783,0.783,1],["2020-01-02",13.36,0.8813,0.8813,1],["2020-03-31",6.57,0.4334,0.4334,1],["2020-06-30",8.94,0.5897,0.5897,1],["2020-09-30",10.47,0.6906,0.6906,1],["2021-01-04",14.88,0.9815,0.6906,0],["2021-03-31",15.08,0.9947,0.6999,1],["2021-06-30",16.55,1.0917,0.6999,0],["2021-09-30",16.52,1.0897,0.6999,0],["2022-01-03",17.33,1.1431,0.7342,1],["2022-03-31",14.8,0.9763,0.627,1],["2022-06-30",11.79,0.7777,0.4995,1],["2022-09-30",12.27,0.8094,0.5199,1],["2023-01-02",13.65,0.9004,0.5783,1],["2023-03-31",16.74,1.1042,0.7092,1],["2023-06-30",16.09,1.0613,0.6817,1],["2023-10-02",18.1,1.1939,0.7669,1],["2024-01-02",21.17,1.3964,0.8969,1],["2024-04-02",25.48,1.6807,1.0795,1],["2024-07-01",18.63,1.2289,1.0795,0],["2025-01-02",12.62,0.8325,0.7313,1],["2025-06-30",8.51,0.5613,0.4931,1],["2026-01-02",9.72,0.6412,0.5632,1],["2026-06-30",4.98,0.3285,0.2886,1],["2026-09-30",3.9,0.2573,0.226,1],["2026-12-16",2.58,0.1702,0.1495,1]],"LDO.MI":[["2018-04-03",9.17,0.9097,0.9097,1],["2018-07-02",8.37,0.8304,0.8304,1],["2018-10-01",10.44,1.0357,1.0357,1],["2019-01-02",7.68,0.7619,0.7619,1],["2019-07-01",11.29,1.12,1.12,1],["2020-01-02",10.48,1.0397,1.0397,1],["2020-06-30",5.9,0.5853,0.5853,1],["2021-01-04",5.83,0.5784,0.5784,1],["2021-06-30",6.81,0.6756,0.6756,1],["2022-01-03",6.39,0.6339,0.6339,1],["2022-06-30",9.68,0.9603,0.9603,1],["2022-09-30",7.27,0.7212,0.7212,1],["2023-01-02",8.29,0.8224,0.8224,1],["2023-03-31",10.82,1.0734,1.0734,1],["2023-06-30",10.4,1.0317,1.0317,1],["2023-10-02",13.54,1.3433,1.3433,1],["2024-01-02",15.24,1.5119,1.3433,0],["2024-07-01",21.82,2.1647,1.3433,0],["2025-01-02",26.06,2.5853,1.3433,0],["2025-06-30",47.78,4.7401,1.3433,0],["2026-01-02",51.22,5.0813,1.3433,0],["2026-06-30",46.93,4.6558,1.3433,0],["2026-09-30",49,4.8611,1.3433,0],["2026-12-16",56.12,5.5675,1.3433,0]],"MONC.MI":[["2018-07-02",38.76,1.5023,1.5023,1],["2019-01-02",29.16,1.1302,1.5023,0],["2019-07-01",38,1.4729,1.9578,1],["2020-01-02",40.59,1.5733,1.9578,0],["2020-06-30",34.04,1.3194,1.9578,0],["2021-01-04",50,1.938,2.8757,1],["2021-06-30",57.06,2.2116,2.8757,0],["2022-01-03",64.3,2.4922,2.8757,0],["2022-06-30",40.93,1.5864,2.8757,0],["2023-01-02",50.66,1.9636,3.5593,1],["2023-06-30",63.34,2.455,4.4502,1],["2024-01-02",55.64,2.1566,3.9092,1],["2024-07-01",57.48,2.2279,4.0385,1],["2025-01-02",50.96,1.9752,3.5804,1],["2025-06-30",48.39,1.8756,3.3998,1],["2026-01-02",54.72,2.1209,3.8445,1],["2026-06-30",50.78,1.9682,3.5677,1],["2026-12-16",34.74,1.3465,2.4408,1]],"PST.MI":[["2018-04-03",7.37,1.1698,1.1698,1],["2018-07-02",7.18,1.1397,1.1397,1],["2018-10-01",6.81,1.081,1.081,1],["2019-01-02",6.97,1.1063,1.1063,1],["2019-04-01",8.65,1.373,1.373,1],["2019-07-01",9.24,1.4667,1.4667,1],["2019-09-30",10.43,1.6556,1.6556,1],["2020-01-02",10.2,1.619,1.619,1],["2020-03-31",7.72,1.2254,1.2254,1],["2020-06-30",7.74,1.2286,1.2286,1],["2020-09-30",7.57,1.2016,1.2016,1],["2021-01-04",8.34,1.3238,1.3238,1],["2021-03-31",10.84,1.7206,1.7206,1],["2021-06-30",11.15,1.7698,1.7206,0],["2021-09-30",11.93,1.8937,1.841,1],["2022-01-03",11.71,1.8587,1.8071,1],["2022-03-31",10.32,1.6381,1.5926,1],["2022-06-30",8.91,1.4143,1.375,1],["2022-09-30",7.79,1.2365,1.2021,1],["2023-01-02",9.23,1.4651,1.4243,1],["2023-03-31",9.41,1.4937,1.4521,1],["2023-06-30",9.92,1.5746,1.5308,1],["2023-10-02",9.68,1.5365,1.4938,1],["2024-01-02",10.37,1.646,1.6003,1],["2024-04-02",11.53,1.8302,1.7793,1],["2024-07-01",12.23,1.9413,1.8873,1],["2024-09-30",12.59,1.9984,1.9429,1],["2025-01-02",13.75,2.1825,2.1219,1],["2025-03-31",16.43,2.6079,2.1219,0],["2025-06-30",18.24,2.8952,2.3556,1],["2025-09-30",20.19,3.2048,2.6074,1],["2026-01-02",21.61,3.4302,2.6074,0],["2026-03-31",20.14,3.1968,2.6074,0],["2026-06-30",28.62,4.5429,3.7053,1],["2026-09-30",25.34,4.0222,3.2807,1],["2026-12-16",23.36,3.7079,3.0243,1]]},"logos":{"RACE.MI":"logo-ferrari.svg","ENEL.MI":"logo-enel.svg","ISP.MI":"logo-intesa.svg","UCG.MI":"logo-unicredit.svg","ENI.MI":"logo-eni.svg","G.MI":"logo-generali.svg","STLAM.MI":"logo-stellantis.svg","LDO.MI":"logo-leonardo.svg","MONC.MI":"logo-moncler.svg","PST.MI":"logo-poste.svg"}};
+const $ = id => document.getElementById(id);
+const nf = new Intl.NumberFormat('it-IT');
+const f1 = (v, d = 0) => v.toLocaleString('it-IT', { minimumFractionDigits: d, maximumFractionDigits: d });
+const pc = (v, d = 0) => (v > 0.00001 ? '+' : v < -0.00001 ? '\u2212' : '') + f1(Math.abs(v * 100), d) + '%';
+const cls = v => v >= 0 ? 'up' : 'dn';
+const S = D.summary, NM = {}; S.forEach(s => NM[s.ticker] = s.name);
+const lg = tk => '<img class="lgo" src="' + D.logos[tk] + '" alt="' + NM[tk] + '">';
+
+$('cards').innerHTML = [
+  ['<span class="g">7/10</span>', 'titoli dove chi non vende ha guadagnato di più', ''],
+  ['<span class="g">' + pc(D.median[3]) + '</span> <span class="g">' + pc(D.median[4]) + '</span>', 'rendimento mediano: tiene sempre e segue il fair value', 'sm'],
+  ['<span class="r">' + pc(D.median[6], 1) + '</span>', 'calo massimo mediano, uguale per entrambe', 'sm'],
+  ['<span class="g">2/10</span>', 'dove il fair value vince: Moncler e Intesa', '']
+].map(c => '<div class="card"><div class="big ' + c[2] + '">' + c[0] + '</div><div class="lab">' + c[1] + '</div></div>').join('');
+
+// ranking
+(function () {
+  const rows = S.slice().sort((a, b) => b.diff - a.diff), mx = Math.max(...S.map(s => Math.max(s.hold, s.fv)));
+  const bar = (v, c) => v >= 0 ? '<div class="bw"><div class="bb" style="--w:' + (v / mx * 100).toFixed(1) + '%;background:' + c + '"></div><span class="' + (v>=0?'up':'dn') + '">' + pc(v) + '</span></div>'
+    : '<div class="bw"><div class="bb" style="--w:' + (Math.abs(v) / mx * 100).toFixed(1) + '%;background:#FB2C36"></div><span class="dn">' + pc(v) + '</span></div>';
+  const order = S.slice().sort((a, b) => (b.hold - b.fv) - (a.hold - a.fv));
+  $('rk').innerHTML = order.map((s, i) => '<div class="rr" style="--i:' + i + '">' + lg(s.ticker) + '<div class="bs">' + bar(s.hold, '#2f6bff') + bar(s.fv, '#00b4e6') + '</div></div>').join('');
+  const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { $('rk').classList.add('in'); io.disconnect(); } }, { threshold: 0.2 }); io.observe($('rk'));
+})();
+$('m1').textContent = pc(D.median[3], 1); $('m2').textContent = pc(D.median[4], 1);
+$('a1').textContent = pc(D.mean[3], 1) + ' per chi tiene sempre'; $('a2').textContent = pc(D.mean[4], 1) + ' per il fair value';
+
+// capital curves
+(function () {
+  const svg = $('ch2'), W = 640, H = 340, m = { l: 46, r: 12, t: 14, b: 28 };
+  let cur = 'LDO.MI';
+  $('pick').innerHTML = S.map(s => '<button class="pk" data-t="' + s.ticker + '">' + s.name + '</button>').join('');
+  function draw() {
+    const c = D.curves[cur], pts = [[Date.parse('2018-01-02'), 1, 1]].concat(c.map(r => [Date.parse(r[0]), r[2], r[3]]));
+    const t0 = pts[0][0], t1 = pts[pts.length - 1][0]; let mx = Math.max(...pts.map(p => Math.max(p[1], p[2]))) * 1.08, mn = Math.min(...pts.map(p => Math.min(p[1], p[2])), 1) * 0.9;
+    const x = t => m.l + (t - t0) / (t1 - t0) * (W - m.l - m.r), y = v => m.t + (mx - v) / (mx - mn) * (H - m.t - m.b);
+    const path = k => pts.map((p, i) => (i ? 'L' : 'M') + x(p[0]).toFixed(1) + ' ' + y(p[k]).toFixed(1)).join('');
+    let s = '';
+    const step = mx > 8 ? 2 : mx > 3 ? 1 : 0.5; for (let v = Math.ceil(mn / step) * step; v <= mx; v += step) s += '<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="' + (Math.abs(v - 1) < 1e-6 ? '#5a6491' : '#2a2f4a') + '"/><text x="' + (m.l - 6) + '" y="' + (y(v) + 4) + '" text-anchor="end" fill="#9aa6cf" font-size="12" font-weight="600">\u00d7' + f1(v, step < 1 ? 1 : 0) + '</text>';
+    [2018, 2020, 2022, 2024, 2026].forEach(yr => { s += '<text x="' + x(Date.parse(yr + '-01-01')) + '" y="' + (H - 8) + '" text-anchor="middle" fill="#9aa6cf" font-size="12" font-weight="600">' + yr + '</text>'; });
+    s += '<path d="' + path(1) + '" fill="none" stroke="#2f6bff" stroke-width="3" stroke-linejoin="round" pathLength="1" class="ln"/><path d="' + path(2) + '" fill="none" stroke="#00d5ff" stroke-width="3" stroke-dasharray="1" stroke-linejoin="round" pathLength="1" class="ln2"/>';
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.innerHTML = s;
+    const sm = S.find(z => z.ticker === cur), last = c[c.length - 1];
+    $('cap2').innerHTML = '<b>' + sm.name + '</b>: tiene sempre <span class="up">\u00d7' + f1(last[2], 2) + '</span> (' + pc(sm.hold) + '), fair value <span class="' + cls(last[3] - 1) + '">\u00d7' + f1(last[3], 2) + '</span> (' + pc(sm.fv) + '). Trimestri da sopravvalutato: ' + sm.over + ' su ' + sm.n + '.';
+    document.querySelectorAll('.pk').forEach(b => b.classList.toggle('on', b.dataset.t === cur));
+  }
+  $('pick').addEventListener('click', ev => { const b = ev.target.closest('.pk'); if (b) { cur = b.dataset.t; draw(); } });
+  draw();
+})();
+
+// groups
+(function () {
+  const g = D.groups, mx = Math.max(g.over.med, g.under.med);
+  $('grp').innerHTML = [['Sopravvalutato', g.over, '#FB2C36'], ['Sottovalutato', g.under, '#0a9a55']].map(([l, o, c]) =>
+    '<div class="col"><div class="cb"><div class="cf" style="--h:' + (o.med / mx * 100).toFixed(0) + '%;background:' + c + '"></div></div><div class="cv">' + pc(o.med, 2) + '</div><div class="cl">' + l + '</div><div class="cn">' + o.n + ' trimestri</div></div>').join('');
+  const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { $('grp').classList.add('in'); io.disconnect(); } }, { threshold: 0.3 }); io.observe($('grp'));
+})();
+
+// today
+(function () {
+  const rows = D.today.slice().sort((a, b) => b.delta - a.delta), mx = Math.max(...rows.map(r => Math.abs(r.delta)));
+  $('td').innerHTML = rows.map((r, i) => '<div class="rr" style="--i:' + i + '">' + lg(r.ticker) + '<div class="bs"><div class="bw"><div class="bb" style="--w:' + (Math.abs(r.delta) / mx * 100).toFixed(1) + '%;background:' + (r.delta >= 0 ? '#0a9a55' : '#FB2C36') + '"></div><span class="' + cls(r.delta) + '">' + pc(r.delta) + '</span></div></div></div>').join('');
+  const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { $('td').classList.add('in'); io.disconnect(); } }, { threshold: 0.2 }); io.observe($('td'));
+})();
+
+$('alltb').innerHTML = S.map(s => '<tr><td>' + s.name + '</td><td class="pos">' + pc(s.hold) + '</td><td class="pos">' + pc(s.fv) + '</td><td class="neg">' + pc(s.dd_hold, 1) + '</td><td class="neg">' + pc(s.dd_fv, 1) + '</td><td>' + s.over + ' / ' + s.n + '</td></tr>').join('');
+
+// example prompts
+const EMBASE = 'https://fonts.gstatic.com/s/e/notoemoji/latest/';
+const IC = [['2696','⚖️'],['1f48e','💎'],['1f525','🔥'],['1f3a2','🎢'],['1f52e','🔮'],['231b','⏳'],['1fa99','🪙'],['1f3b2','🎲'],['1f32a','🌪️'],['1f680','🚀']];
+const emo = e => '<img class="em" src="'+EMBASE+e[0]+'/512.webp" alt="'+e[1]+'" loading="lazy" onerror="this.replaceWith(document.createTextNode(\''+e[1]+'\'))">';
+const EX = [
+  ['Quanto è affidabile il DCF', 'Il fair value nel tempo contro il prezzo', 'Prendi le azioni del Dow Jones e, per ogni trimestre disponibile, confronta il fair value calcolato con il metodo DCF con il prezzo di quel momento. Poi misura il rendimento dei 12 mesi successivi: i titoli che il DCF giudicava più sottovalutati hanno reso davvero più di quelli sopravvalutati? Dividi i titoli in cinque gruppi in base allo sconto, mostrami rendimento medio e percentuale di casi positivi per ogni gruppo, usa solo dati noti alla data del bilancio e dimmi se il DCF da solo è utile o se serve un altro metodo.'],
+  ['Quale fair value funziona meglio', 'DCF, Peter Lynch, EVA, EV/Sales e la media', 'Per Apple, Microsoft e Coca-Cola prendi lo storico trimestrale dei quattro metodi di fair value (DCF, Peter Lynch, EVA, EV/Sales) e della loro media. Per ogni metodo misura quanto si è discostato dal prezzo dei 12 mesi successivi e in quanti trimestri la direzione indicata, titolo caro o a sconto, si è rivelata giusta. Escludi i metodi segnalati come non applicabili o troppo alti, e dimmi quale metodo, o quale combinazione, ha funzionato meglio.'],
+  ['Più insider in acquisto', 'Cosa è successo al titolo nei mesi dopo', 'Cerca nello storico delle operazioni degli insider i casi in cui almeno 3 persone diverse hanno comprato azioni della stessa società nello stesso mese. Per ogni caso calcola il rendimento a 1, 3, 6 e 12 mesi e confrontalo con quello dell\'S&P 500 nello stesso periodo. Dimmi quanti casi hanno battuto il mercato, il rendimento medio e mediano, e se il risultato cambia in base al ruolo di chi compra.'],
+  ['Speculatori ai massimi', 'Il COT sul petrolio e cosa è successo dopo', 'Prendi il posizionamento dei grandi speculatori sul petrolio WTI e calcola l\'indice COT nel tempo. Individua i periodi in cui era ai massimi e ai minimi storici e misura cosa ha fatto il prezzo nelle 4, 12 e 26 settimane successive. Dimmi quante volte il segnale ha anticipato un\'inversione, quante volte il prezzo ha continuato nella stessa direzione e se il risultato cambia negli ultimi dieci anni.'],
+  ['Test fuori campione', 'Stagionalità del petrolio, calibrata sul 1990-2010', 'Prendi la stagionalità del petrolio e calibrala solo sul periodo 1990-2010, individuando le finestre di calendario migliori e peggiori. Poi verificale dal 2011 a oggi senza cambiare nulla, usando il walk-forward del terminale. Ripeti con una finestra di calibrazione più corta, 2000-2010, e dimmi quanto peggiora il risultato e se la stagionalità regge o era solo un adattamento ai dati.'],
+  ['Quanto dura un drawdown', 'Calo massimo dell\'S&P 500 e anni per recuperare', 'Sull\'S&P 500 dal 1981 individua tutti i cali superiori al 10% dal massimo precedente. Per ognuno indica la profondità, la durata della discesa e quanti mesi sono serviti per tornare al massimo. Mostrami in una tabella i cinque peggiori, la durata media del tempo sott\'acqua e la percentuale di giorni trascorsi sotto il massimo.'],
+  ['PAC o ingresso unico', 'Sull\'S&P 500, su finestre da 12 a 36 mesi', 'Sull\'S&P 500 confronta tre modi di investire 12.000 euro: tutto subito, 1.000 euro al mese per 12 mesi e un Value Averaging con obiettivo di crescita mensile. Usa tutte le date di partenza possibili dal 1981 e misura il valore a 12, 24 e 36 mesi dall\'inizio. Per ciascuna strategia dimmi rendimento medio, caso peggiore e in quante partenze ha battuto l\'ingresso unico.'],
+  ['Crollo all\'inizio o alla fine', 'Quale prelievo regge in entrambi i casi', 'Prendi i rendimenti annui dell\'S&P 500 dal 1981. Simula un pensionato che parte con 500.000 euro e preleva ogni anno una cifra fissa, adeguata all\'inflazione con gli indicatori macro del terminale, in due scenari: con la serie vera e con la stessa serie invertita nell\'ordine. Prova tassi di prelievo dal 3% al 6% e dimmi a quale tasso il capitale regge per 30 anni in entrambi gli ordini.'],
+  ['Il 2022, azioni e bond insieme', 'Azioni, obbligazioni e oro a confronto', 'Confronta SPY, TLT e GLD nel 2022: rendimento, calo massimo e correlazione giornaliera tra azioni e obbligazioni. Aggiungi l\'andamento di inflazione e tassi dagli indicatori macro di quell\'anno. Poi cerca altri periodi dal 2004 in cui azioni e obbligazioni sono scese insieme e dimmi quale asset ha protetto di più in ciascuno.'],
+  ['Aziende tornate in utile', 'Quante sono ricadute in perdita', 'Prendi le aziende che negli ultimi anni sono tornate in utile dopo una perdita. Per ognuna verifica se nei trimestri successivi è rimasta in utile o è ricaduta in perdita e calcola la percentuale di ricadute. Poi confronta il rendimento del titolo nei 12 mesi dopo il ritorno in utile con quello dell\'S&P 500, e dimmi se conviene aspettare qualche trimestre di conferma.']
+];
+$('ex').innerHTML = EX.map((e, i) => '<div class="card"><span class="ic">' + emo(IC[i]) + '</span><div class="tx"><div class="t">' + e[0] + '</div><div class="sb">' + e[1] + '</div></div><button class="copy" data-i="' + i + '">Copia</button></div>').join('');
+
+// tiles
+document.querySelectorAll('.tile').forEach(t => t.addEventListener('click', () => {
+  document.querySelectorAll('.tile').forEach(x => x.classList.toggle('on', x === t));
+  document.querySelectorAll('.pn').forEach(x => x.hidden = x.dataset.k !== t.dataset.k);
+}));
+
+// copy buttons
+document.addEventListener('click', async ev => {
+  const b = ev.target.closest('button.copy'); if (!b) return;
+  const txt = b.dataset.copy || EX[+b.dataset.i][2];
+  try { await navigator.clipboard.writeText(txt); } catch (e) {
+    const t = document.createElement('textarea'); t.value = txt; document.body.appendChild(t); t.select();
+    try { document.execCommand('copy'); } catch (_) {} t.remove();
+  }
+  const old = b.textContent; b.textContent = 'Copiato'; setTimeout(() => b.textContent = old, 1400);
+});
+</script>
+</body>
+</html>
