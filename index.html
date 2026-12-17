@@ -278,7 +278,7 @@ ul.l b{background:linear-gradient(90deg,#070520,#120a55 55%,#1c1480)}
 .in .cf{height:var(--h)}
 .cv{font-size:26px;font-weight:800;letter-spacing:-.03em;margin-top:8px;color:#fff}
 .cl{font-weight:700;color:#fff} .cn{font-size:13px;color:#9aa6cf}
-.pair{display:grid;gap:14px;grid-template-columns:1fr 1fr;align-items:start;margin:14px 0}.pair>.box{padding:20px}@media(max-width:860px){.pair{grid-template-columns:1fr}}
+.pair{display:grid;gap:14px;grid-template-columns:1fr 1fr;align-items:stretch;margin:14px 0}.pair>.box{display:flex;flex-direction:column}.pair #rk,.pair #td{flex:1;display:flex;flex-direction:column;justify-content:space-between}.pair #grp{flex:1;align-items:end}.pair>.box{padding:20px}@media(max-width:860px){.pair{grid-template-columns:1fr}}
 .pair .two{gap:8px}.pair .cb{height:150px}
 </style>
 </head>
@@ -310,7 +310,7 @@ ul.l b{background:linear-gradient(90deg,#070520,#120a55 55%,#1c1480)}
     <div class="lg2"><span><i style="background:#2f6bff"></i>Tiene sempre</span><span><i style="background:#00b4e6"></i>Segue il fair value</span></div>
     <div id="rk"></div>
   </div>
-  <div class="box"><div class="ct">Oggi: di quanto il fair value medio supera il prezzo</div><div class="lg2"><span><i style="background:#0a9a55"></i>Fair value sopra il prezzo: titolo sottovalutato</span><span><i style="background:#FB2C36"></i>Fair value sotto il prezzo: titolo sopravvalutato</span></div><div class="lg2" style="margin-top:-4px;color:#9aa6cf;font-weight:600">Prezzi alla chiusura del 16 dicembre 2026</div><div id="td"></div></div>
+  <div class="box"><div class="ct">Oggi (chiusura del 16 dicembre 2026): di quanto il fair value medio supera il prezzo</div><div class="lg2"><span><i style="background:#0a9a55"></i>Sopra il prezzo: sottovalutato</span><span><i style="background:#FB2C36"></i>Sotto il prezzo: sopravvalutato</span></div><div id="td"></div></div>
   </div>
   <p class="small" style="margin-top:12px">A destra il confronto di oggi tra fair value e prezzo: l'unico dei dieci con il fair value sotto il prezzo, cioè sopravvalutato, è Leonardo.</p>
 
